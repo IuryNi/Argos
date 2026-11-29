@@ -63,6 +63,11 @@
                 echo "<td>$relato[5]</td>";
                 echo "<td>$relato[6]</td>";
                 echo "<td>$relato[7]</td>";
+                echo "<td>
+                        <a href='vizualizar_problema.php?id_relato=$relato[0]?>'>
+                            Visualizar
+                        </a>
+                    </td>";
                 echo "</tr>";
             }
         ?>
