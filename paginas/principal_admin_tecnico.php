@@ -36,7 +36,7 @@
     <h1>Todos os relatos:</h1>
 
     <p>
-        <a href=""><button>Gerenciar Usuarios</button></a>
+        <a href="gerencia_usuarios.php"><button>Gerenciar Usuarios</button></a>
         <a href="gerencia_laboratorios.php"><button>Gerenciar Laboratórios</button></a>
     </p>
 
@@ -63,6 +63,11 @@
                 echo "<td>$relato[5]</td>";
                 echo "<td>$relato[6]</td>";
                 echo "<td>$relato[7]</td>";
+                echo "<td>
+                        <a href='vizualizar_problema.php?id_relato=$relato[0]?>'>
+                            Visualizar
+                        </a>
+                    </td>";
                 echo "</tr>";
             }
         ?>

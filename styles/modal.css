@@ -35,8 +35,25 @@
     font-weight: bold;
 }
 
-.modal-campo input {
+.modal-campo input[type="text"],
+.modal-campo input[type="email"],
+.modal-campo input[type="password"] {
     width: 100%;
     padding: 8px;
     box-sizing: border-box;
 }
+
+.modal-campo label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.modal-campo input[type="radio"] {
+    width: auto;
+    margin: 0;
+}
+

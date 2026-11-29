@@ -14,10 +14,6 @@
     $id_usuario = (int) $_SESSION['id_user'];
     $primeiro_nome = "Visitante";
 
-    if (isset($_SESSION['nome'])) {
-        $nomes = explode(' ', trim($_SESSION['nome']));
-        $primeiro_nome = ucfirst($nomes[0]);
-    }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['descritivo'])) {
         $descritivo = trim($_POST['descritivo']);
@@ -35,7 +31,6 @@
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmar_exclusao'])) {
         $res = $_POST['confirmar_exclusao'];
 
-        // Corrigido para "Sim" (maiúsculo) e pegando o ID de $_POST['id_lab']
         if ($res === "Sim" && isset($_POST['id_lab'])) {
             $id_lab = (int) $_POST['id_lab'];
             
@@ -45,7 +40,6 @@
             mysqli_stmt_close($stmt);
         }
 
-        // Limpa a URL e recarrega a lista
         header("Location: " . $_SERVER['PHP_SELF']);
         exit();
     }

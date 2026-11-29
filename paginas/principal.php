@@ -67,12 +67,13 @@
                 <tr>
                     <td><?php echo $relato['id_relato']; ?></td>
                     <td><?php echo $dataFormatada; ?></td>
+                    <td><?php echo $relato['descricao']?></td>
+                    <td>status</td>
                     <td>
-                        <a href="problema.php?modo=view&id=<?php echo $relato['id_relato']; ?>">
+                        <a href="vizualizar_problema.php?id_relato=<?php echo $relato['id_relato']; ?>">
                             Visualizar
                         </a>
                     </td>
-                    <td><?php echo $status; ?></td>
                 </tr>
             <?php endforeach; ?>
         <?php endif; ?>

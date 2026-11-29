@@ -47,7 +47,7 @@
 
     <form action="problema.php" method="get">
         <p>Selecione o laboratório: <br>
-        <select name="sel_lab">
+        <select name="sel_lab" readonly>
         <?php 
             foreach ($labs as $lab) {
                 $selected = ($lab[0] == $id_lab) ? "selected" : "";
@@ -95,7 +95,5 @@
     </form>
 
     <p><?php rodape(); ?></p>
-
-    <?php if?>
 </body>
 </html>
