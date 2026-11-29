@@ -1,6 +1,27 @@
 <?php
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    require_once("../conecta.php");
     require_once("cabecalho-rodape.php");
+
+    $relatos = mysqli_query($con,"SELECT r.id_relato,
+        r.descricao,
+        r.DATA,
+        u.nome,
+        r.fk_id_imagem,
+        r.fk_id_relato_interacao,
+        c.descritivo,
+        e.descritivo
+    FROM tb_relatos AS r
+    LEFT JOIN tb_users AS u
+    ON fk_id_user=id_user
+    LEFT JOIN tb_categorias AS c
+    ON fk_id_categoria=id_categoria
+    LEFT JOIN tb_equipamentos AS e
+    ON fk_id_equipamento=id_equipamento;");
+    $relatos = mysqli_fetch_all($relatos);
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -12,22 +33,39 @@
 </head>
 <body>
     <?php cabecalho(1) ?>
-    <h1>Todos os relatos</h1>
+    <h1>Todos os relatos:</h1>
 
-    <p><h2>Chamadas em aberto:</h2>
+    <p>
+        <a href=""><button>Gerenciar Usuarios</button></a>
+        <a href="gerencia_laboratorios.php"><button>Gerenciar Laboratórios</button></a>
+    </p>
+
     <table border="1">
         <tr>
-            <th>Titúlo</th>
+            <th>ID_relato</th>
+            <th>Descrição</th>
             <th>Data</th>
-            <th>Relatado por</th>
+            <th>Nome</th>
+            <th>fk_id_imagem</th>
+            <th>id_relato</th>
+            <th>Dipositivo</th>
+            <th>Categoria</th>
         </tr>
-        <tr>
-            <td>----------------</td>
-            <td>25/08/2006</td>
-            <td>Fulano</td>
-            <td><a href="problema.php?modo=view">Vizualizar</a></td>
-            <td><a href="?">Excluir</a></td>
-        </tr>
+        <?php
+            
+            foreach ($relatos as $relato) {
+                echo "<tr>";
+                echo "<td>$relato[0]</td>";
+                echo "<td>$relato[1]</td>";
+                echo "<td>$relato[2]</td>";
+                echo "<td>$relato[3]</td>";
+                echo "<td>$relato[4]</td>";
+                echo "<td>$relato[5]</td>";
+                echo "<td>$relato[6]</td>";
+                echo "<td>$relato[7]</td>";
+                echo "</tr>";
+            }
+        ?>
     </table>
     </p>
 
