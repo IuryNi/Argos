@@ -96,6 +96,5 @@
 
     <p><?php rodape(); ?></p>
 
-    <?php if?>
 </body>
 </html>
