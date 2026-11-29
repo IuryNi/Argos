@@ -14,8 +14,10 @@
 
     try {
         mysqli_stmt_execute($stmt);
-        
+
+        $_SESSION['id_user'] = mysqli_stmt_insert_id($stmti);
         $_SESSION['nome'] = $nome;
+        $_SESSION['nivel'] = $nivel;
         header("Location: ../paginas/principal.php");
         exit();
 

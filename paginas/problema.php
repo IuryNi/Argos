@@ -4,94 +4,98 @@
     require_once("../conecta.php");
 
     $dadoslab = mysqli_query($con, "SELECT id_laboratorio, descritivo FROM tb_laboratorios;");
-    $labs = mysqli_fetch_all($dadoslab,2);
+    $labs = mysqli_fetch_all($dadoslab, 2);
 
     $dadoscat = mysqli_query($con, "SELECT id_categoria, descritivo FROM tb_categorias;");
-    $cats = mysqli_fetch_all($dadoscat,2);
+    $cats = mysqli_fetch_all($dadoscat, 2);
 
-    $id_lab = isset($_GET['sel_ambiente']) ? (int) $_GET['sel_ambiente'] : 0;
+    if (isset($_GET['sel_lab']) && (int)$_GET['sel_lab'] > 0) {
+        $id_lab = (int) $_GET['sel_lab'];
+    } else {
+        $id_lab = !empty($labs) ? (int)$labs[0][0] : 0;
+    }
 
+    $dispositivos = [];
     if ($id_lab > 0) {
         $stmt = mysqli_prepare($con, "SELECT id_equipamento, identificacao FROM tb_equipamentos WHERE fk_id_laboratorio = ?");
         mysqli_stmt_bind_param($stmt, "i", $id_lab);
         mysqli_stmt_execute($stmt);
         $dadosdisp = mysqli_stmt_get_result($stmt);
-        $dispositivos = mysqli_fetch_all($dadosdisp,2);
-    } else {
-        $dadosdisp = false;
+        $dispositivos = mysqli_fetch_all($dadosdisp, MYSQLI_NUM);
+        mysqli_stmt_close($stmt);
     }
-    print_r($_SESSION);
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Argos</title>
+    <title>Registrar Problema - Argos</title>
     <link rel="stylesheet" href="../styles/geral_temporario_style.css">
 </head>
 <body>
-    <?php cabecalho(2);
-    
-        if(isset($_GET['modo'])){
-            echo "<h1>Vizualizar</h1>";
-        }
-    ?>
+    <?php cabecalho(2); ?>
 
     <?php 
-        if(isset($_FILES)){
-            print_r($_FILES);
+        if (isset($_SESSION['falha'])) {
+            echo "<p style='color: red;'>Falha ao cadastrar Problema!!</p>";
+            unset($_SESSION['falha']);
         }
     ?>
     
-    <p><a href="principal.php"><button>< Voltar</button></a></p>
+    <p><a href="principal.php"><button type="button">< Voltar</button></a></p>
 
-    <p>
-        <form action="problema.php" method="get">
-            <p>Selecione o laboratório: <br>
-            <select name="sel_ambiente">
-            <?php 
-                foreach ($labs as $lab) {
-                    echo "<option value=$lab[0]>$lab[1]</option>";
-                }
-            ?>
-            </select>
-            <input type="submit" value="pesquisar">
-            </p>
-        </form>
+    <form action="problema.php" method="get">
+        <p>Selecione o laboratório: <br>
+        <select name="sel_lab">
+        <?php 
+            foreach ($labs as $lab) {
+                $selected = ($lab[0] == $id_lab) ? "selected" : "";
+                echo "<option value='{$lab[0]}' $selected>{$lab[1]}</option>";
+            }
+        ?>
+        </select>
+        <input type="submit" value="Pesquisar">
+        </p>
+    </form>
 
-        <form action="../validacoes/valida_problema.php" method="post" enctype="multipart/form-data">
+    <form action="../validacoes/valida_problema.php" method="post" enctype="multipart/form-data">
 
-            <p>Selecione a categoria do problema:<br>
-            <?php 
-                foreach ($cats as $cat) {
-                    echo "<input type='radio' name='rad_categoria' value='$cat[0]'>$cat[1]";
-                }
-            ?>
-            </p>
+        <p>Selecione a categoria do problema:<br>
+        <?php 
+            foreach ($cats as $cat) {
+                echo "<label><input type='radio' name='rad_categoria' value='{$cat[0]}' required> {$cat[1]}</label> ";
+            }
+        ?>
+        </p>
 
-            <p>Selecione o equipamento: <br>
-            <select name="sel_ambiente">
-            <?php 
+        <p>Selecione o equipamento: <br>
+        <select name="sel_equipamento" required>
+        <?php 
+            if (empty($dispositivos)) {
+                echo "<option value=''>Nenhum equipamento neste laboratório</option>";
+            } else {
                 foreach ($dispositivos as $dispositivo) {
-                    echo "<option value='$dispositivo[0]'>$dispositivo[1]</option>";
+                    echo "<option value='{$dispositivo[0]}'>{$dispositivo[1]}</option>";
                 }
-            ?>
+            }
+        ?>
+        </select></p>
 
-            </select></p>
+        <p>Descrição:<br>
+        <input type="text" name="txt_descricao" placeholder="Descreva o problema" required></p>
 
-            <p><input type="text" name="txt_descricao" value="Descreva o problema"></p>
+        <p>Selecione uma imagem do Problema (opcional): <br>
+            <input type="file" name="file_imagem" accept="image/*"></p>
+        
+        <input type="hidden" name="id_usuario" value="<?php echo $_SESSION['id_user'] ?? 0; ?>">
+        <input type="hidden" name="id_laboratorio" value="<?php echo $id_lab; ?>">
+        
+        <p><input type="submit" value="Registrar problema"></p>
+    </form>
 
-            <p>Selecione uma imagem do Problema: <br>
-                <input type="file" name="file_imagem"></p>
-            
-            <input type="hidden" name="id_usuario" value='<?php echo $_SESSION['id_user']; ?>'>
-            <input type="hidden" name="id_laboratorio" value='<?php echo $_GET['sel_ambiente']; ?>'>
-            
-            <p><input type="submit" value="Registrar problema"></p>
-        </form>
-    </p>
+    <p><?php rodape(); ?></p>
 
-    <p><?php rodape() ?></p>
+    <?php if?>
 </body>
 </html>

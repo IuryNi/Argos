@@ -8,6 +8,7 @@
     }
 
     function cabecalho(int $tipo){
+      print_r($_SESSION);
       if(isset($_SESSION['nome'])){
         $nome = $_SESSION['nome'];
         $nomes = explode(' ',$nome);
