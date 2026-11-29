@@ -18,6 +18,14 @@
         <p>Nome Completo: <input type="text" name="txt_nome"></p>
         <p>Email: <input type="email" name="txt_email"></p>
         <p>Senha: <input type="password" name="pas_senha"></p>
+
+        <?php
+        if (isset($_SESSION['falha_senha'])){
+            echo "<p>Padão de senha inválido deve conter:<br>MAIUSCULA,minuscula,char especial @#$ e 8 chars</p>";
+            unset($_SESSION['falha_senha']);
+        }
+
+        ?>
         <p>Seleceione um curso:</p>
         <p><?php
             foreach ($cursos as $curso) {
@@ -28,7 +36,7 @@
     </form>
     <?php
         if (isset($_SESSION['falha'])){
-            echo "<p>Email já cadastrado!</p>";
+            echo "<p>Falha ao cadastrar usuario!</p>";
             unset($_SESSION['falha']);
         }
     ?>

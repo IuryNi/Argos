@@ -12,7 +12,7 @@
         u.nome,
         r.fk_id_relato_interacao,
         c.descritivo,
-        e.descritivo,
+        e.identificacao,
         i.caminho,
         u.email
     FROM tb_relatos AS r
@@ -101,7 +101,7 @@
                 <hr class="divisor">
                 <div class="bloco-imagem">
                     <h2>Imagem Anexada</h2>
-                    <img src="<?php echo htmlspecialchars($relato[7]); ?>" alt="Imagem do problema relatado">
+                    <img src="<?php echo htmlspecialchars($relato[7]); ?>" alt="Imagem do problema relatado"  width="300" height="200">
                 </div>
             <?php endif; ?>
         </section>
