@@ -36,7 +36,7 @@
     <h1>Todos os relatos:</h1>
 
     <p>
-        <a href=""><button>Gerenciar Usuarios</button></a>
+        <a href="gerencia_usuarios.php"><button>Gerenciar Usuarios</button></a>
         <a href="gerencia_laboratorios.php"><button>Gerenciar Laboratórios</button></a>
     </p>
 
