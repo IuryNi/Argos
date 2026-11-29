@@ -21,7 +21,7 @@
 
     // temporario
     $relatos = [];
-    $stmt = mysqli_prepare($con, "SELECT id_relato,DATA, descricao FROM tb_relatos WHERE fk_id_user = ?;");
+    $stmt = mysqli_prepare($con, "SELECT r.id_relato,r.DATA, r.descricao,ri.STATUS FROM tb_relatos AS r LEFT JOIN tb_relatos_interacoes AS ri ON r.fk_id_relato_interacao=ri.id_relato_interacao WHERE fk_id_user = ?;");
     mysqli_stmt_bind_param($stmt, "i", $id_usuario);
     mysqli_stmt_execute($stmt);
     $resultado = mysqli_stmt_get_result($stmt);
@@ -44,40 +44,39 @@
         }
     ?>
     
-    
     <h1>Bem Vindo, <?php echo $primeiro_nome; ?></h1>
 
+    <?php if (count($relatos) > 0):?>
     <h2>Seus Relatos de problemas:</h2>
-    <table border="1">
-        <tr>
-            <th>Id_Relato</th>
-            <th>Data</th>
-            <th>Descritivo</th>
-            <th>Status?</th>
-        </tr>
-        <?php if (empty($relatos)): ?>
-            <tr>
-                <td colspan="4">Nenhum relato cadastrado até o momento.</td>
-            </tr>
-        <?php else: ?>
-            <?php foreach ($relatos as $relato): ?>
-                <?php 
-                    $dataFormatada = date('d/m/Y', strtotime($relato['DATA']));
-                ?>
-                <tr>
-                    <td><?php echo $relato['id_relato']; ?></td>
-                    <td><?php echo $dataFormatada; ?></td>
-                    <td><?php echo $relato['descricao']?></td>
-                    <td>status</td>
-                    <td>
-                        <a href="vizualizar_problema.php?id_relato=<?php echo $relato['id_relato']; ?>">
-                            Visualizar
-                        </a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </table>
+
+    <?php foreach ($relatos as $relato): ?>
+        <div class="card-problema" style="border: 1px solid">
+
+            <div class="card-topo">
+                <h3>Problema #<?php echo $relato['id_relato']?> </h3>
+                <span class="status"><?php echo $relato['STATUS']?></span>
+            </div>
+
+            <div class="card-conteudo">
+                <p><strong>Data de registro:</strong> <?php echo $relato['DATA']?></p>
+
+                <p><strong>Descrição:</strong></p>
+                <p><?php echo $relato['descricao']?></p>
+
+            </div>
+            <div class="card-rodape">
+                <a href="vizualizar_problema.php?id_relato=<?php echo $relato['id_relato']; ?>">
+                    Visualizar
+                </a>
+            </div>
+
+        </div>
+        
+    <?php 
+    endforeach; 
+    else: echo "<h1>Você não possui relatos</h1>";
+    endif;
+    ?>
 
     <p><a href="problema.php"><button type="button">Relatar Problema</button></a></p>
 

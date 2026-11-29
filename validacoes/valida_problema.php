@@ -55,7 +55,7 @@ $descricao   = $_POST['txt_descricao'];
 $usuario     = $_POST['id_usuario'];
 
 date_default_timezone_set('America/Sao_Paulo');
-$data = date('Y-m-d');
+$data = date("Y/m/d H:i:s");
 
 $stmt = mysqli_prepare($con, "INSERT INTO tb_relatos (descricao, DATA, fk_id_user, fk_id_equipamento, fk_id_categoria, fk_id_imagem) VALUES (?, ?, ?, ?, ?, ?)");
 mysqli_stmt_bind_param($stmt, "ssiiii", $descricao, $data, $usuario, $equipamento, $categoria, $id_imagem);
