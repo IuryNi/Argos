@@ -331,7 +331,7 @@
     }
 
     $labs = array();
-    $res_labs = mysqli_query($con, "SELECT id_laboratorio, descritivo FROM tb_laboratorios ORDER BY id_laboratorio ASC");
+    $res_labs = mysqli_query($con, "SELECT * FROM vw_laboratorios ORDER BY id_laboratorio ASC");
     if ($res_labs) {
         while ($linha_lab = mysqli_fetch_array($res_labs, MYSQLI_NUM)) {
             $labs[] = array(
@@ -356,10 +356,7 @@
     if ($id_lab_selecionado > 0) {
         $stmt_disp = mysqli_prepare(
             $con,
-            "SELECT id_equipamento, descritivo, identificacao
-             FROM tb_equipamentos
-             WHERE fk_id_laboratorio = ?
-             ORDER BY id_equipamento ASC"
+            "CALL proc_equipamentos_laboratorio(?);"
         );
         if ($stmt_disp) {
             mysqli_stmt_bind_param($stmt_disp, "i", $id_lab_selecionado);

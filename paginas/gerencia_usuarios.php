@@ -217,30 +217,24 @@
     }
 
     $users = array();
-    $query = "SELECT u.id_user,
-                     u.nome,
-                     u.email,
-                     c.descritivo,
-                     n.descritivo
-              FROM tb_users AS u
-              INNER JOIN tb_cursos AS c
-                  ON u.fk_id_curso = c.id_curso
-              INNER JOIN tb_nivel_users AS n
-                  ON u.fk_id_nivel_user = n.id_nivel_user
-              ORDER BY u.id_user ASC";
-
-    $resultado_users = mysqli_query($con, $query);
-    if ($resultado_users) {
-        while ($linha = mysqli_fetch_array($resultado_users, MYSQLI_NUM)) {
-            $users[] = array(
-                (int) $linha[0],
-                (string) $linha[1],
-                (string) $linha[2],
-                (string) $linha[3],
-                (string) $linha[4]
-            );
+    $stmt_users = mysqli_prepare($con, "CALL proc_usuarios(?);");
+    if ($stmt_users) {
+        mysqli_stmt_bind_param($stmt_users, "i", $id_usuario_sessao);
+        mysqli_stmt_execute($stmt_users);
+        $resultado_users = mysqli_stmt_get_result($stmt_users);
+        if ($resultado_users) {
+            while ($linha = mysqli_fetch_array($resultado_users, MYSQLI_NUM)) {
+                $users[] = array(
+                    (int) $linha[0],
+                    (string) $linha[1],
+                    (string) $linha[3],
+                    (string) $linha[2],
+                    (string) $linha[4]
+                );
+            }
+            mysqli_free_result($resultado_users);
         }
-        mysqli_free_result($resultado_users);
+        mysqli_stmt_close($stmt_users);
     }
 
     $id_user_modal = 0;

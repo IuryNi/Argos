@@ -34,35 +34,45 @@
         $primeiro_nome = ucfirst(strtolower($nomes[0]));
     }
 
+    $dadosstatus = mysqli_query($con, "SELECT DISTINCT STATUS FROM tb_relatos_interacoes ORDER BY STATUS;");
+    $lista_status = mysqli_fetch_all($dadosstatus);
+
+    $filtro_status = !empty($_GET['sel_status']) ? $_GET['sel_status'] : null;
+    $filtro_data   = !empty($_GET['dat_data']) ? $_GET['dat_data'] : null;
+    $filtro_ordem  = !empty($_GET['sel_ordem']) ? $_GET['sel_ordem'] : 'DESC';
+
     $relatos = array();
-    $sql_relatos = "SELECT r.id_relato, r.DATA, r.descricao, ri.STATUS
-                    FROM tb_relatos AS r
-                    LEFT JOIN tb_relatos_interacoes AS ri
-                        ON r.fk_id_relato_interacao = ri.id_relato_interacao
-                    WHERE r.fk_id_user = ?";
-
-    $stmt = mysqli_prepare($con, $sql_relatos);
+    $erro = "";
+    $stmt = mysqli_prepare($con, "CALL proc_relatos_relator(?, ?, ?, ?);");
     if ($stmt) {
-        mysqli_stmt_bind_param($stmt, "i", $id_usuario);
-        mysqli_stmt_execute($stmt);
-        $resultado = mysqli_stmt_get_result($stmt);
+        mysqli_stmt_bind_param($stmt, "isss", $id_usuario, $filtro_status, $filtro_data, $filtro_ordem);
 
-        if ($resultado) {
-            while ($linha = mysqli_fetch_assoc($resultado)) {
-                $status_texto = "Sem status";
-                if (isset($linha['STATUS']) && $linha['STATUS'] !== null && trim($linha['STATUS']) !== "") {
-                    $status_texto = $linha['STATUS'];
+        try {
+            mysqli_stmt_execute($stmt);
+            $resultado = mysqli_stmt_get_result($stmt);
+
+            if ($resultado) {
+                while ($linha = mysqli_fetch_assoc($resultado)) {
+                    $status_texto = "Sem status";
+                    if (isset($linha['status']) && $linha['status'] !== null && trim($linha['status']) !== "") {
+                        $status_texto = $linha['status'];
+                    }
+
+                    $item_relato = array(
+                        'id_relato'   => (int) $linha['id_relato'],
+                        'DATA'        => $linha['data'],
+                        'descricao'   => $linha['descricao'],
+                        'STATUS'      => $status_texto,
+                        'laboratorio' => $linha['laboratorio'],
+                        'equipamento' => $linha['equipamento'] . " - " . $linha['identificacao'],
+                        'categoria'   => $linha['categoria']
+                    );
+                    $relatos[] = $item_relato;
                 }
-
-                $item_relato = array(
-                    'id_relato' => (int) $linha['id_relato'],
-                    'DATA'      => $linha['DATA'],
-                    'descricao' => $linha['descricao'],
-                    'STATUS'    => $status_texto
-                );
-                $relatos[] = $item_relato;
+                mysqli_free_result($resultado);
             }
-            mysqli_free_result($resultado);
+        } catch (mysqli_sql_exception $e) {
+            $erro = mysqli_stmt_error($stmt);
         }
         mysqli_stmt_close($stmt);
     }
@@ -88,6 +98,39 @@
     <main>
         <h1>Bem-vindo, <?php echo htmlspecialchars($primeiro_nome, ENT_QUOTES, 'UTF-8'); ?></h1>
 
+        <form action="principal.php" method="get">
+            <p>
+                Status:
+                <select name="sel_status">
+                    <option value="">Todos</option>
+                    <?php
+                        foreach ($lista_status as $status) {
+                            $selected = ($status[0] == $filtro_status) ? "selected" : "";
+                            echo "<option value='{$status[0]}' $selected>{$status[0]}</option>";
+                        }
+                    ?>
+                </select>
+
+                Data:
+                <input type="date" name="dat_data" value="<?php echo htmlspecialchars((string) $filtro_data, ENT_QUOTES, 'UTF-8'); ?>">
+
+                Ordem:
+                <select name="sel_ordem">
+                    <option value="DESC" <?php if ($filtro_ordem == 'DESC') echo "selected"; ?>>Mais recentes</option>
+                    <option value="ASC" <?php if ($filtro_ordem == 'ASC') echo "selected"; ?>>Mais antigos</option>
+                </select>
+
+                <input type="submit" value="Filtrar">
+                <a href="principal.php">Limpar</a>
+            </p>
+        </form>
+
+        <?php
+            if ($erro != "") {
+                echo "<p style='color: red;'>" . htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') . "</p>";
+            }
+        ?>
+
         <?php if (count($relatos) > 0): ?>
             <h2>Seus relatos de problemas:</h2>
 
@@ -106,6 +149,9 @@
 
                     <div class="card-conteudo">
                         <p><strong>Data de registro:</strong> <?php echo $data_segura; ?></p>
+                        <p><strong>Laboratório:</strong> <?php echo htmlspecialchars($relato['laboratorio'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        <p><strong>Equipamento:</strong> <?php echo htmlspecialchars($relato['equipamento'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        <p><strong>Categoria:</strong> <?php echo htmlspecialchars($relato['categoria'], ENT_QUOTES, 'UTF-8'); ?></p>
                         <p><strong>Descrição:</strong></p>
                         <p><?php echo $descricao_segura; ?></p>
                     </div>
@@ -118,7 +164,7 @@
                 </div>
             <?php endforeach; ?>
         <?php else: ?>
-            <h2>Você não possui relatos</h2>
+            <h2>Nenhum relato encontrado</h2>
         <?php endif; ?>
 
         <p><a href="problema.php"><button type="button">Relatar Problema</button></a></p>

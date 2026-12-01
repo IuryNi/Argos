@@ -164,48 +164,24 @@
     // -----------------------------------------------------------------
     // PARÂMETROS DE ORDENAÇÃO (WHITELIST EXPLÍCITA)
     // -----------------------------------------------------------------
-    $ord_rel_col = "id_relato";
-    if (isset($_GET['ord_rel'])) {
-        $cand_rel = trim((string) $_GET['ord_rel']);
-        $cols_rel_permitidas = array(
-            "id_relato",
-            "data",
-            "usuario",
-            "laboratorio",
-            "equipamento",
-            "categoria",
-            "status",
-            "urgencia"
-        );
-        if (in_array($cand_rel, $cols_rel_permitidas, true)) {
-            $ord_rel_col = $cand_rel;
-        }
-    }
+    $dadosstatus = mysqli_query($con, "SELECT DISTINCT STATUS FROM tb_relatos_interacoes ORDER BY STATUS;");
+    $lista_status = mysqli_fetch_all($dadosstatus);
 
-    $ord_rel_dir = "DESC";
-    if (isset($_GET['dir_rel'])) {
-        $cand_dir_rel = strtoupper(trim((string) $_GET['dir_rel']));
-        if ($cand_dir_rel === "ASC" || $cand_dir_rel === "DESC") {
-            $ord_rel_dir = $cand_dir_rel;
-        }
-    }
+    $dadosurg = mysqli_query($con, "SELECT DISTINCT urgencia FROM tb_relatos_interacoes ORDER BY urgencia;");
+    $lista_urgencias = mysqli_fetch_all($dadosurg);
 
-    $sql_order_rel = "r.id_relato " . $ord_rel_dir;
-    if ($ord_rel_col === "data") {
-        $sql_order_rel = "r.DATA " . $ord_rel_dir . ", r.id_relato DESC";
-    } elseif ($ord_rel_col === "usuario") {
-        $sql_order_rel = "u.nome " . $ord_rel_dir . ", r.id_relato DESC";
-    } elseif ($ord_rel_col === "laboratorio") {
-        $sql_order_rel = "l.descritivo " . $ord_rel_dir . ", r.id_relato DESC";
-    } elseif ($ord_rel_col === "equipamento") {
-        $sql_order_rel = "e.descritivo " . $ord_rel_dir . ", e.identificacao " . $ord_rel_dir;
-    } elseif ($ord_rel_col === "categoria") {
-        $sql_order_rel = "c.descritivo " . $ord_rel_dir . ", r.id_relato DESC";
-    } elseif ($ord_rel_col === "status") {
-        $sql_order_rel = "ri.STATUS " . $ord_rel_dir . ", r.id_relato DESC";
-    } elseif ($ord_rel_col === "urgencia") {
-        $sql_order_rel = "ri.urgencia " . $ord_rel_dir . ", r.id_relato DESC";
-    }
+    $dadoslab = mysqli_query($con, "SELECT * FROM vw_laboratorios;");
+    $lista_labs = mysqli_fetch_all($dadoslab);
+
+    $dadoscat = mysqli_query($con, "SELECT * FROM vw_categorias;");
+    $lista_cats = mysqli_fetch_all($dadoscat);
+
+    $filtro_status    = !empty($_GET['sel_status']) ? $_GET['sel_status'] : null;
+    $filtro_urgencia  = !empty($_GET['sel_urgencia']) ? $_GET['sel_urgencia'] : null;
+    $filtro_data      = !empty($_GET['dat_data']) ? $_GET['dat_data'] : null;
+    $filtro_lab       = !empty($_GET['sel_lab']) ? (int) $_GET['sel_lab'] : null;
+    $filtro_categoria = !empty($_GET['sel_categoria']) ? (int) $_GET['sel_categoria'] : null;
+    $filtro_ordem     = !empty($_GET['sel_ordem']) ? $_GET['sel_ordem'] : 'DESC';
 
     $ord_lab_col = "relatos";
     if (isset($_GET['ord_lab'])) {
@@ -281,71 +257,55 @@
     // CONSULTA 1: RELATÓRIO PRINCIPAL DE RELATOS (TABELA)
     // -----------------------------------------------------------------
     $relatos = array();
-    $qtd_abertos = 0;
+    $erro_filtro = "";
 
-    $sql_relatos = "SELECT r.id_relato,
-                           r.descricao,
-                           r.DATA,
-                           u.nome,
-                           c.descritivo,
-                           e.descritivo,
-                           e.identificacao,
-                           l.descritivo,
-                           ri.STATUS,
-                           ri.urgencia
-                    FROM tb_relatos AS r
-                    LEFT JOIN tb_users AS u
-                        ON r.fk_id_user = u.id_user
-                    LEFT JOIN tb_categorias AS c
-                        ON r.fk_id_categoria = c.id_categoria
-                    LEFT JOIN tb_equipamentos AS e
-                        ON r.fk_id_equipamento = e.id_equipamento
-                    LEFT JOIN tb_laboratorios AS l
-                        ON e.fk_id_laboratorio = l.id_laboratorio
-                    LEFT JOIN tb_relatos_interacoes AS ri
-                        ON r.fk_id_relato_interacao = ri.id_relato_interacao
-                    ORDER BY " . $sql_order_rel;
+    $dadosabertos = mysqli_query($con, "SELECT COUNT(*) FROM vw_relatos WHERE status = 'Aberto';");
+    $qtd_abertos = mysqli_fetch_all($dadosabertos);
+    $qtd_abertos = (int) $qtd_abertos[0][0];
 
-    $resultado_relatos = mysqli_query($con, $sql_relatos);
-    if ($resultado_relatos) {
-        while ($linha = mysqli_fetch_array($resultado_relatos, MYSQLI_NUM)) {
-            $status_relato = "Aberto";
-            if ($linha[8] !== null && trim((string) $linha[8]) !== "") {
-                $status_relato = (string) $linha[8];
+    $stmt_relatos = mysqli_prepare($con, "CALL proc_relatos_todos(?, ?, ?, ?, ?, ?);");
+    if ($stmt_relatos) {
+        mysqli_stmt_bind_param($stmt_relatos, "sssiis", $filtro_status, $filtro_urgencia, $filtro_data, $filtro_lab, $filtro_categoria, $filtro_ordem);
+
+        try {
+            mysqli_stmt_execute($stmt_relatos);
+            $resultado_relatos = mysqli_stmt_get_result($stmt_relatos);
+
+            if ($resultado_relatos) {
+                while ($linha = mysqli_fetch_assoc($resultado_relatos)) {
+                    $status_relato = "Aberto";
+                    if ($linha['status'] !== null && trim((string) $linha['status']) !== "") {
+                        $status_relato = (string) $linha['status'];
+                    }
+
+                    $urgencia_relato = "Média";
+                    if ($linha['urgencia'] !== null && trim((string) $linha['urgencia']) !== "") {
+                        $urgencia_relato = (string) $linha['urgencia'];
+                    }
+
+                    $equip_completo = (string) $linha['equipamento'];
+                    if ($linha['identificacao'] !== null && trim((string) $linha['identificacao']) !== "") {
+                        $equip_completo = $equip_completo . " (" . (string) $linha['identificacao'] . ")";
+                    }
+
+                    $relatos[] = array(
+                        'id_relato'   => (int) $linha['id_relato'],
+                        'descricao'   => (string) $linha['descricao'],
+                        'data'        => (string) $linha['data'],
+                        'usuario'     => (string) $linha['nome_relator'],
+                        'categoria'   => (string) $linha['categoria'],
+                        'equipamento' => $equip_completo,
+                        'laboratorio' => (string) $linha['laboratorio'],
+                        'status'      => $status_relato,
+                        'urgencia'    => $urgencia_relato
+                    );
+                }
+                mysqli_free_result($resultado_relatos);
             }
-
-            if ($status_relato === "Aberto") {
-                $qtd_abertos = $qtd_abertos + 1;
-            }
-
-            $urgencia_relato = "Média";
-            if ($linha[9] !== null && trim((string) $linha[9]) !== "") {
-                $urgencia_relato = (string) $linha[9];
-            }
-
-            $equip_completo = (string) $linha[5];
-            if ($linha[6] !== null && trim((string) $linha[6]) !== "") {
-                $equip_completo = $equip_completo . " (" . (string) $linha[6] . ")";
-            }
-
-            $lab_nome = "Não informado";
-            if ($linha[7] !== null && trim((string) $linha[7]) !== "") {
-                $lab_nome = (string) $linha[7];
-            }
-
-            $relatos[] = array(
-                'id_relato'   => (int) $linha[0],
-                'descricao'   => (string) $linha[1],
-                'data'        => (string) $linha[2],
-                'usuario'     => (string) $linha[3],
-                'categoria'   => (string) $linha[4],
-                'equipamento' => $equip_completo,
-                'laboratorio' => $lab_nome,
-                'status'      => $status_relato,
-                'urgencia'    => $urgencia_relato
-            );
+        } catch (mysqli_sql_exception $e) {
+            $erro_filtro = mysqli_stmt_error($stmt_relatos);
         }
-        mysqli_free_result($resultado_relatos);
+        mysqli_stmt_close($stmt_relatos);
     }
 
     // -----------------------------------------------------------------
@@ -492,6 +452,8 @@
             </p>
         <?php endif; ?>
 
+        <p><a href="relatorio.php"><button type="button">Relatório mensal</button></a></p>
+
         <?php if ($mensagem_sucesso !== ""): ?>
             <p style="color: green;"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
@@ -502,19 +464,71 @@
 
         <p><strong>Quantidade de relatos em aberto:</strong> <?php echo $qtd_abertos; ?></p>
 
-        <h2>Todos os relatos (Ordenável):</h2>
-        <div class="barra-ordenacao">
-            <strong>Ordenar por:</strong>
-            <a href="?ord_rel=id_relato&amp;dir_rel=ASC"><button>ID (Cresc)</button></a>
-            <a href="?ord_rel=id_relato&amp;dir_rel=DESC"><button>ID (Decresc)</button></a>
-            <a href="?ord_rel=data&amp;dir_rel=ASC"><button>Data (Antigos)</button></a>
-            <a href="?ord_rel=data&amp;dir_rel=DESC"><button>Data (Recentes)</button></a>
-            <a href="?ord_rel=usuario&amp;dir_rel=ASC"><button>Usuário (A-Z)</button></a>
-            <a href="?ord_rel=laboratorio&amp;dir_rel=ASC"><button>Laboratório (A-Z)</button></a>
-            <a href="?ord_rel=categoria&amp;dir_rel=ASC"><button>Categoria (A-Z)</button></a>
-            <a href="?ord_rel=status&amp;dir_rel=ASC"><button>Status (A-Z)</button></a>
-            <a href="?ord_rel=urgencia&amp;dir_rel=DESC"><button>Prioridade</button></a>
-        </div>
+        <h2>Todos os relatos:</h2>
+        <form action="principal_admin_tecnico.php" method="get">
+            <p>
+                Status:
+                <select name="sel_status">
+                    <option value="">Todos</option>
+                    <?php
+                        foreach ($lista_status as $status) {
+                            $selected = ($status[0] == $filtro_status) ? "selected" : "";
+                            echo "<option value='{$status[0]}' $selected>{$status[0]}</option>";
+                        }
+                    ?>
+                </select>
+
+                Prioridade:
+                <select name="sel_urgencia">
+                    <option value="">Todas</option>
+                    <?php
+                        foreach ($lista_urgencias as $urgencia) {
+                            $selected = ($urgencia[0] == $filtro_urgencia) ? "selected" : "";
+                            echo "<option value='{$urgencia[0]}' $selected>{$urgencia[0]}</option>";
+                        }
+                    ?>
+                </select>
+
+                Laboratório:
+                <select name="sel_lab">
+                    <option value="">Todos</option>
+                    <?php
+                        foreach ($lista_labs as $lab) {
+                            $selected = ($lab[0] == $filtro_lab) ? "selected" : "";
+                            echo "<option value='{$lab[0]}' $selected>{$lab[1]}</option>";
+                        }
+                    ?>
+                </select>
+
+                Categoria:
+                <select name="sel_categoria">
+                    <option value="">Todas</option>
+                    <?php
+                        foreach ($lista_cats as $cat) {
+                            $selected = ($cat[0] == $filtro_categoria) ? "selected" : "";
+                            echo "<option value='{$cat[0]}' $selected>{$cat[1]}</option>";
+                        }
+                    ?>
+                </select>
+            </p>
+            <p>
+                Data:
+                <input type="date" name="dat_data" value="<?php echo htmlspecialchars((string) $filtro_data, ENT_QUOTES, 'UTF-8'); ?>">
+
+                Ordem:
+                <select name="sel_ordem">
+                    <option value="DESC" <?php if ($filtro_ordem == 'DESC') echo "selected"; ?>>Mais recentes</option>
+                    <option value="ASC" <?php if ($filtro_ordem == 'ASC') echo "selected"; ?>>Mais antigos</option>
+                </select>
+
+                <input type="submit" value="Filtrar">
+                <a href="principal_admin_tecnico.php">Limpar</a>
+            </p>
+        </form>
+
+        <?php if ($erro_filtro !== ""): ?>
+            <p style="color: red;"><?php echo htmlspecialchars($erro_filtro, ENT_QUOTES, 'UTF-8'); ?></p>
+        <?php endif; ?>
 
         <?php if (count($relatos) > 0): ?>
             <table border="1">

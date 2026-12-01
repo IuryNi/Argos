@@ -6,8 +6,13 @@
     require_once("cabecalho-rodape.php");
     require_once("../conecta.php");
 
+    if (isset($_SESSION['id_user'])) {
+        header("Location: ../index.php");
+        exit();
+    }
+
     $cursos = array();
-    $sql_cursos = "SELECT * FROM `tb_cursos`";
+    $sql_cursos = "SELECT * FROM vw_cursos";
     $resultado_cursos = mysqli_query($con, $sql_cursos);
 
     if ($resultado_cursos) {

@@ -27,7 +27,7 @@
     }
 
     $labs = array();
-    $sql_labs = "SELECT id_laboratorio, descritivo FROM tb_laboratorios";
+    $sql_labs = "SELECT * FROM vw_laboratorios";
     $dadoslab = mysqli_query($con, $sql_labs);
     if ($dadoslab) {
         while ($linha_lab = mysqli_fetch_array($dadoslab, MYSQLI_NUM)) {
@@ -37,7 +37,7 @@
     }
 
     $cats = array();
-    $sql_cats = "SELECT id_categoria, descritivo FROM tb_categorias";
+    $sql_cats = "SELECT * FROM vw_categorias";
     $dadoscat = mysqli_query($con, $sql_cats);
     if ($dadoscat) {
         while ($linha_cat = mysqli_fetch_array($dadoscat, MYSQLI_NUM)) {
@@ -57,7 +57,7 @@
 
     $dispositivos = array();
     if ($id_lab > 0) {
-        $stmt = mysqli_prepare($con, "SELECT id_equipamento, identificacao FROM tb_equipamentos WHERE fk_id_laboratorio = ?");
+        $stmt = mysqli_prepare($con, "CALL proc_equipamentos_laboratorio(?);");
         if ($stmt) {
             mysqli_stmt_bind_param($stmt, "i", $id_lab);
             mysqli_stmt_execute($stmt);
@@ -65,7 +65,7 @@
 
             if ($dadosdisp) {
                 while ($linha_disp = mysqli_fetch_array($dadosdisp, MYSQLI_NUM)) {
-                    $dispositivos[] = array($linha_disp[0], $linha_disp[1]);
+                    $dispositivos[] = array($linha_disp[0], $linha_disp[1] . " - " . $linha_disp[2]);
                 }
                 mysqli_free_result($dadosdisp);
             }
