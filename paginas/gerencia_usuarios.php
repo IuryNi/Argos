@@ -253,40 +253,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerencia Usuários - Argos</title>
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
-    <link rel="stylesheet" href="../styles/modal.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 <body>
     <?php cabecalho(1); ?>
 
     <main>
-        <h1>Gerenciar Usuários</h1>
-        <p><a href="principal_admin_tecnico.php"><button type="button">&lt; Voltar</button></a></p>
+        <h1>Usuários</h1>
 
         <?php if ($mensagem_sucesso !== ""): ?>
-            <p style="color: green;"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alerta alerta-sucesso"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
         <?php if ($mensagem_erro !== ""): ?>
-            <p style="color: red;"><?php echo htmlspecialchars($mensagem_erro, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alerta alerta-erro"><?php echo htmlspecialchars($mensagem_erro, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
-        <h2>Todos os usuários:</h2>
-        <table border="1">
+        <table class="tabela-gestao">
             <thead>
                 <tr>
-                    <th>ID Usuário</th>
-                    <th>Nome</th>
-                    <th>Email</th>
+                    <th>Usuário</th>
                     <th>Curso</th>
-                    <th>Nível de Usuário</th>
+                    <th>Nível</th>
                     <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (count($users) === 0): ?>
                     <tr>
-                        <td colspan="6">Nenhum usuário cadastrado.</td>
+                        <td colspan="4">Nenhum usuário cadastrado.</td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($users as $user): ?>
@@ -299,25 +294,21 @@
                             $nome_url_seguro = urlencode($user[1]);
                         ?>
                         <tr>
-                            <td><?php echo $id_u_seguro; ?></td>
-                            <td><?php echo $nome_u_seguro; ?></td>
-                            <td><?php echo $email_u_seguro; ?></td>
-                            <td><?php echo $curso_u_seguro; ?></td>
                             <td>
-                                <a href="?id_user=<?php echo $id_u_seguro; ?>&amp;nome=<?php echo $nome_url_seguro; ?>#modal-editar-nivel-user">
-                                    <?php echo $nivel_u_seguro; ?>
-                                </a>
+                                <span class="linha-principal"><?php echo $nome_u_seguro; ?></span>
+                                <span class="linha-detalhe"><?php echo $email_u_seguro; ?></span>
                             </td>
-                            <td>
-                                <a href="?id_user=<?php echo $id_u_seguro; ?>&amp;nome=<?php echo $nome_url_seguro; ?>#modal-resetar-senha">
-                                    <button type="button">Resetar senha</button>
-                                </a>
+                            <td><?php echo $curso_u_seguro; ?></td>
+                            <td><?php echo $nivel_u_seguro; ?></td>
+                            <td class="acoes-linha">
+                                <a href="?id_user=<?php echo $id_u_seguro; ?>&amp;nome=<?php echo $nome_url_seguro; ?>#modal-editar-nivel-user" class="botao botao-secundario">Alterar nível</a>
+                                <a href="?id_user=<?php echo $id_u_seguro; ?>&amp;nome=<?php echo $nome_url_seguro; ?>#modal-resetar-senha" class="botao botao-secundario">Resetar senha</a>
 
                                 <?php if ($id_u_seguro !== $id_usuario_sessao): ?>
-                                    <form method="post" action="gerencia_usuarios.php" style="display:inline;">
+                                    <form method="post" action="gerencia_usuarios.php" data-mensagem="Excluir o usuário <?php echo $nome_u_seguro; ?>?" onsubmit="return confirmar(this);">
                                         <input type="hidden" name="acao" value="excluir_usuario">
                                         <input type="hidden" name="id_user" value="<?php echo $id_u_seguro; ?>">
-                                        <button type="submit">Excluir</button>
+                                        <button type="submit" class="perigo">Excluir</button>
                                     </form>
                                 <?php endif; ?>
                             </td>
@@ -329,7 +320,10 @@
 
         <div id="modal-editar-nivel-user" class="modal-fundo">
             <div class="modal-janela">
-                <h3>Editar nível de usuário</h3>
+                <div class="modal-topo">
+                    <h3>Editar nível de usuário</h3>
+                    <a href="#" class="modal-fechar" aria-label="Fechar">&times;</a>
+                </div>
 
                 <form method="post" action="gerencia_usuarios.php">
                     <div class="modal-campo">
@@ -352,7 +346,10 @@
 
         <div id="modal-resetar-senha" class="modal-fundo">
             <div class="modal-janela">
-                <h3>Resetar senha do usuário</h3>
+                <div class="modal-topo">
+                    <h3>Resetar senha do usuário</h3>
+                    <a href="#" class="modal-fechar" aria-label="Fechar">&times;</a>
+                </div>
 
                 <form method="post" action="gerencia_usuarios.php">
                     <div class="modal-campo">

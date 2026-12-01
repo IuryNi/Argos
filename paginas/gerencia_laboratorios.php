@@ -382,38 +382,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerencia Laboratórios - Argos</title>
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
-    <link rel="stylesheet" href="../styles/modal.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 <body>
     <?php cabecalho(1); ?>
 
     <main>
-        <h1>Gerenciar Laboratórios</h1>
-        <p><a href="principal_admin_tecnico.php"><button type="button">&lt; Voltar</button></a></p>
+        <div class="topo-pagina">
+            <h1>Laboratórios</h1>
+            <a href="#modal-novo-lab" class="botao">Novo laboratório</a>
+        </div>
 
         <?php if ($mensagem_sucesso !== ""): ?>
-            <p style="color: green;"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alerta alerta-sucesso"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
         <?php if ($mensagem_erro !== ""): ?>
-            <p style="color: red;"><?php echo htmlspecialchars($mensagem_erro, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alerta alerta-erro"><?php echo htmlspecialchars($mensagem_erro, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
-        <h2>Todos os laboratórios:</h2>
-        <table border="1">
+        <table class="tabela-gestao">
             <thead>
                 <tr>
-                    <th>ID Laboratório</th>
-                    <th>Descritivo</th>
-                    <th>Gerenciar Dispositivos</th>
-                    <th>Excluir</th>
+                    <th>Laboratório</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (count($labs) === 0): ?>
                     <tr>
-                        <td colspan="4">Nenhum laboratório cadastrado.</td>
+                        <td colspan="2">Nenhum laboratório cadastrado.</td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($labs as $lab): ?>
@@ -423,15 +421,12 @@
                             $nome_l_url = urlencode($lab[1]);
                         ?>
                         <tr>
-                            <td><?php echo $id_l_seguro; ?></td>
                             <td><?php echo $desc_l_seguro; ?></td>
-                            <td>
-                                <a href="?id_lab=<?php echo $id_l_seguro; ?>&amp;nome=<?php echo $nome_l_url; ?>#modal-dispositivos">
-                                    Gerenciar dispositivos
+                            <td class="acoes-linha">
+                                <a href="?id_lab=<?php echo $id_l_seguro; ?>&amp;nome=<?php echo $nome_l_url; ?>#modal-dispositivos" class="botao botao-secundario">
+                                    Dispositivos
                                 </a>
-                            </td>
-                            <td>
-                                <a href="?id_lab=<?php echo $id_l_seguro; ?>&amp;nome=<?php echo $nome_l_url; ?>#modal-excluir-lab">
+                                <a href="?id_lab=<?php echo $id_l_seguro; ?>&amp;nome=<?php echo $nome_l_url; ?>#modal-excluir-lab" class="botao perigo">
                                     Excluir
                                 </a>
                             </td>
@@ -441,17 +436,18 @@
             </tbody>
         </table>
 
-        <p><a href="#modal-novo-lab"><button type="button">Adicionar novo laboratório</button></a></p>
-
         <div id="modal-novo-lab" class="modal-fundo">
             <div class="modal-janela">
-                <h3>Novo Laboratório</h3>
+                <div class="modal-topo">
+                    <h3>Novo Laboratório</h3>
+                    <a href="#" class="modal-fechar" aria-label="Fechar">&times;</a>
+                </div>
 
                 <form method="post" action="gerencia_laboratorios.php">
                     <input type="hidden" name="acao" value="novo_lab">
                     <div class="modal-campo">
                         <label for="descritivo">Descritivo do Laboratório:</label>
-                        <input type="text" id="descritivo" name="descritivo" placeholder="Ex: Laboratório de Informática 1" required>
+                        <input type="text" id="descritivo" name="descritivo" placeholder="Ex: Laboratório de Informática 1" required maxlength="100">
                     </div>
 
                     <button type="submit">Salvar</button>
@@ -462,7 +458,10 @@
 
         <div id="modal-excluir-lab" class="modal-fundo">
             <div class="modal-janela">
-                <h3>Excluir laboratório</h3>
+                <div class="modal-topo">
+                    <h3>Excluir laboratório</h3>
+                    <a href="#" class="modal-fechar" aria-label="Fechar">&times;</a>
+                </div>
 
                 <form method="post" action="gerencia_laboratorios.php">
                     <input type="hidden" name="acao" value="excluir_lab">
@@ -471,7 +470,7 @@
 
                         <input type="hidden" name="id_lab" value="<?php echo $id_lab_selecionado; ?>">
 
-                        <input type="submit" name="confirmar_exclusao" value="Sim">
+                        <input type="submit" name="confirmar_exclusao" value="Sim" class="perigo">
                         <input type="submit" name="confirmar_exclusao" value="Não">
                     </div>
                 </form>
@@ -479,41 +478,49 @@
         </div>
 
         <div id="modal-dispositivos" class="modal-fundo">
-            <div class="modal-janela">
-                <h3>Dispositivos - <?php echo htmlspecialchars($nome_lab_selecionado, ENT_QUOTES, 'UTF-8'); ?></h3>
+            <div class="modal-janela modal-larga">
+                <div class="modal-topo">
+                    <h3>Dispositivos - <?php echo htmlspecialchars($nome_lab_selecionado, ENT_QUOTES, 'UTF-8'); ?></h3>
+                    <a href="#" class="modal-fechar" aria-label="Fechar">&times;</a>
+                </div>
 
                 <?php if ($id_lab_selecionado > 0): ?>
-                    <h4>Adicionar novo dispositivo</h4>
-                    <form method="post" action="gerencia_laboratorios.php">
+                    <?php $nome_lab_attr = htmlspecialchars($nome_lab_selecionado, ENT_QUOTES, 'UTF-8'); ?>
+
+                    <?php if ($mensagem_sucesso !== ""): ?>
+                        <p class="alerta alerta-sucesso"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php endif; ?>
+                    <?php if ($mensagem_erro !== ""): ?>
+                        <p class="alerta alerta-erro"><?php echo htmlspecialchars($mensagem_erro, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php endif; ?>
+
+                    <h4>Adicionar dispositivo</h4>
+                    <form method="post" action="gerencia_laboratorios.php" class="linha-formulario">
                         <input type="hidden" name="acao" value="novo_dispositivo">
                         <input type="hidden" name="id_lab" value="<?php echo $id_lab_selecionado; ?>">
-                        <input type="hidden" name="nome_lab" value="<?php echo htmlspecialchars($nome_lab_selecionado, ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="hidden" name="nome_lab" value="<?php echo $nome_lab_attr; ?>">
 
-                        <p>
-                            <label for="descritivo_dispositivo">Tipo / Descritivo:</label>
-                            <input type="text" id="descritivo_dispositivo" name="descritivo_dispositivo" placeholder="Ex: Computador" maxlength="100" required>
-                        </p>
-                        <p>
-                            <label for="identificacao_dispositivo">Identificação / Patrimônio:</label>
-                            <input type="text" id="identificacao_dispositivo" name="identificacao_dispositivo" placeholder="Ex: PC 01" maxlength="50" required>
-                        </p>
-                        <button type="submit">Adicionar dispositivo</button>
+                        <label>
+                            Tipo / Descritivo
+                            <input type="text" name="descritivo_dispositivo" placeholder="Ex: Computador" maxlength="100" required>
+                        </label>
+                        <label>
+                            Identificação / Patrimônio
+                            <input type="text" name="identificacao_dispositivo" placeholder="Ex: PC 01" maxlength="50" required>
+                        </label>
+                        <button type="submit">Adicionar</button>
                     </form>
 
-                    <hr>
-
-                    <h4>Dispositivos cadastrados</h4>
+                    <h4>Dispositivos cadastrados (<?php echo count($dispositivos_lab); ?>)</h4>
                     <?php if (count($dispositivos_lab) === 0): ?>
-                        <p>Nenhum dispositivo cadastrado neste laboratório.</p>
+                        <p class="vazio">Nenhum dispositivo cadastrado neste laboratório.</p>
                     <?php else: ?>
-                        <table border="1">
+                        <table class="tabela-dispositivos">
                             <thead>
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Descritivo</th>
+                                    <th>Tipo / Descritivo</th>
                                     <th>Identificação</th>
-                                    <th>Editar</th>
-                                    <th>Excluir</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -522,31 +529,28 @@
                                         $id_d_seguro = (int) $disp[0];
                                         $desc_d_seguro = htmlspecialchars($disp[1], ENT_QUOTES, 'UTF-8');
                                         $ident_d_seguro = htmlspecialchars($disp[2], ENT_QUOTES, 'UTF-8');
-                                        $nome_lab_attr = htmlspecialchars($nome_lab_selecionado, ENT_QUOTES, 'UTF-8');
                                     ?>
                                     <tr>
-                                        <td><?php echo $id_d_seguro; ?></td>
-                                        <td><?php echo $desc_d_seguro; ?></td>
-                                        <td><?php echo $ident_d_seguro; ?></td>
                                         <td>
-                                            <form method="post" action="gerencia_laboratorios.php">
+                                            <input type="text" form="editar-<?php echo $id_d_seguro; ?>" name="descritivo_dispositivo" value="<?php echo $desc_d_seguro; ?>" maxlength="100" required aria-label="Descritivo">
+                                        </td>
+                                        <td>
+                                            <input type="text" form="editar-<?php echo $id_d_seguro; ?>" name="identificacao_dispositivo" value="<?php echo $ident_d_seguro; ?>" maxlength="50" required aria-label="Identificação">
+                                        </td>
+                                        <td class="acoes-dispositivo">
+                                            <form method="post" action="gerencia_laboratorios.php" id="editar-<?php echo $id_d_seguro; ?>">
                                                 <input type="hidden" name="acao" value="editar_dispositivo">
                                                 <input type="hidden" name="id_lab" value="<?php echo $id_lab_selecionado; ?>">
                                                 <input type="hidden" name="nome_lab" value="<?php echo $nome_lab_attr; ?>">
                                                 <input type="hidden" name="id_equipamento" value="<?php echo $id_d_seguro; ?>">
-
-                                                <input type="text" name="descritivo_dispositivo" value="<?php echo $desc_d_seguro; ?>" maxlength="100" required>
-                                                <input type="text" name="identificacao_dispositivo" value="<?php echo $ident_d_seguro; ?>" maxlength="50" required>
-                                                <button type="submit">Salvar</button>
+                                                <button type="submit" class="botao-secundario">Salvar</button>
                                             </form>
-                                        </td>
-                                        <td>
-                                            <form method="post" action="gerencia_laboratorios.php">
+                                            <form method="post" action="gerencia_laboratorios.php" data-mensagem="Excluir o dispositivo <?php echo $desc_d_seguro . ' - ' . $ident_d_seguro; ?>?" onsubmit="return confirmar(this);">
                                                 <input type="hidden" name="acao" value="excluir_dispositivo">
                                                 <input type="hidden" name="id_lab" value="<?php echo $id_lab_selecionado; ?>">
                                                 <input type="hidden" name="nome_lab" value="<?php echo $nome_lab_attr; ?>">
                                                 <input type="hidden" name="id_equipamento" value="<?php echo $id_d_seguro; ?>">
-                                                <button type="submit">Excluir</button>
+                                                <button type="submit" class="perigo">Excluir</button>
                                             </form>
                                         </td>
                                     </tr>
@@ -557,9 +561,6 @@
                 <?php else: ?>
                     <p>Selecione um laboratório na tabela para gerenciar seus dispositivos.</p>
                 <?php endif; ?>
-
-                <br>
-                <a href="gerencia_laboratorios.php"><button type="button">Fechar</button></a>
             </div>
         </div>
     </main>

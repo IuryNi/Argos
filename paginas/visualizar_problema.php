@@ -150,7 +150,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Visualizar Problema - Argos</title>
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 <body>
     <?php cabecalho(2); ?>
@@ -158,17 +158,17 @@
     <main class="container-relato">
         <?php
             if (isset($_SESSION['sucesso_edicao'])) {
-                echo "<p style='color: green;'>Status e prioridade atualizados com sucesso!</p>";
+                echo "<p class='alerta alerta-sucesso'>Status e prioridade atualizados com sucesso!</p>";
                 unset($_SESSION['sucesso_edicao']);
             }
             if (isset($_SESSION['falha_edicao'])) {
-                echo "<p style='color: red;'>Falha ao atualizar status e prioridade!</p>";
+                echo "<p class='alerta alerta-erro'>Falha ao atualizar status e prioridade!</p>";
                 unset($_SESSION['falha_edicao']);
             }
         ?>
 
         <div class="topo-pagina">
-            <h1>Visualizar Relato #<?php echo (int) $relato[0]; ?></h1>
+            <h1>Chamado #<?php echo (int) $relato[0]; ?></h1>
             <a href="<?php echo htmlspecialchars($link_voltar, ENT_QUOTES, 'UTF-8'); ?>">
                 <button type="button">&lt; Voltar</button>
             </a>
@@ -178,12 +178,12 @@
             <div class="grade-info">
                 <div class="campo-info">
                     <span class="rotulo">Status:</span>
-                    <span class="valor destaque-status"><?php echo htmlspecialchars($status_exibicao, ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="valor"><?php echo etiqueta($status_exibicao); ?></span>
                 </div>
 
                 <div class="campo-info">
                     <span class="rotulo">Data do Registro:</span>
-                    <span class="valor"><?php echo htmlspecialchars((string) $relato[2], ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="valor"><?php echo date('d/m/Y H:i', strtotime((string) $relato[2])); ?></span>
                 </div>
 
                 <?php if ($nivel !== 3): ?>
@@ -203,7 +203,7 @@
 
                     <div class="campo-info">
                         <span class="rotulo">Prioridade:</span>
-                        <span class="valor"><?php echo htmlspecialchars($urgencia_exibicao, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span class="valor"><?php echo etiqueta($urgencia_exibicao); ?></span>
                     </div>
                 <?php endif; ?>
 
@@ -225,13 +225,15 @@
                 <p><?php echo nl2br(htmlspecialchars((string) $relato[1], ENT_QUOTES, 'UTF-8')); ?></p>
             </div>
 
-            <?php if (!empty($relato[7])): ?>
-                <hr class="divisor">
-                <div class="bloco-imagem">
-                    <h2>Imagem Anexada</h2>
+            <hr class="divisor">
+            <div class="bloco-imagem">
+                <h2>Imagem Anexada</h2>
+                <?php if (!empty($relato[7]) && file_exists(__DIR__ . "/" . $relato[7])): ?>
                     <img src="<?php echo htmlspecialchars((string) $relato[7], ENT_QUOTES, 'UTF-8'); ?>" alt="Imagem do problema relatado" width="300" height="200">
-                </div>
-            <?php endif; ?>
+                <?php else: ?>
+                    <p class="sem-imagem">Imagem não cadastrada.</p>
+                <?php endif; ?>
+            </div>
 
             <?php if ($nivel === 1 || $nivel === 2): ?>
                 <hr class="divisor">

@@ -83,24 +83,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Principal - Argos</title>
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 <body>
-    <?php
-        cabecalho(1);
-
-        if (isset($_SESSION['sucesso'])) {
-            echo "<p style='color: green;'>Problema cadastrado com sucesso!</p>";
-            unset($_SESSION['sucesso']);
-        }
-    ?>
+    <?php cabecalho(1); ?>
 
     <main>
-        <h1>Bem-vindo, <?php echo htmlspecialchars($primeiro_nome, ENT_QUOTES, 'UTF-8'); ?></h1>
+        <div class="topo-pagina">
+            <div>
+                <h1>Olá, <?php echo htmlspecialchars($primeiro_nome, ENT_QUOTES, 'UTF-8'); ?></h1>
+                <p class="texto-suave">Cada problema que você relata é um dos olhos de Argos.</p>
+            </div>
+            <a href="problema.php" class="botao">Relatar problema</a>
+        </div>
 
-        <form action="principal.php" method="get">
-            <p>
-                Status:
+        <?php
+            if (isset($_SESSION['sucesso'])) {
+                echo "<p class='alerta alerta-sucesso'>Problema cadastrado com sucesso!</p>";
+                unset($_SESSION['sucesso']);
+            }
+        ?>
+
+        <form action="principal.php" method="get" class="filtros">
+            <label>
+                Status
                 <select name="sel_status">
                     <option value="">Todos</option>
                     <?php
@@ -110,64 +116,67 @@
                         }
                     ?>
                 </select>
+            </label>
 
-                Data:
+            <label>
+                Data
                 <input type="date" name="dat_data" value="<?php echo htmlspecialchars((string) $filtro_data, ENT_QUOTES, 'UTF-8'); ?>">
+            </label>
 
-                Ordem:
+            <label>
+                Ordem
                 <select name="sel_ordem">
                     <option value="DESC" <?php if ($filtro_ordem == 'DESC') echo "selected"; ?>>Mais recentes</option>
                     <option value="ASC" <?php if ($filtro_ordem == 'ASC') echo "selected"; ?>>Mais antigos</option>
                 </select>
+            </label>
 
+            <div class="acoes">
                 <input type="submit" value="Filtrar">
-                <a href="principal.php">Limpar</a>
-            </p>
+                <a href="principal.php" class="botao botao-secundario">Limpar</a>
+            </div>
         </form>
 
         <?php
             if ($erro != "") {
-                echo "<p style='color: red;'>" . htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') . "</p>";
+                echo "<p class='alerta alerta-erro'>" . htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') . "</p>";
             }
         ?>
 
         <?php if (count($relatos) > 0): ?>
-            <h2>Seus relatos de problemas:</h2>
+            <h2>Meus chamados</h2>
 
-            <?php foreach ($relatos as $relato): ?>
-                <?php
-                    $id_relato_seguro  = (int) $relato['id_relato'];
-                    $data_segura       = htmlspecialchars($relato['DATA'], ENT_QUOTES, 'UTF-8');
-                    $descricao_segura  = nl2br(htmlspecialchars($relato['descricao'], ENT_QUOTES, 'UTF-8'));
-                    $status_seguro     = htmlspecialchars($relato['STATUS'], ENT_QUOTES, 'UTF-8');
-                ?>
-                <div class="card-problema" style="border: 1px solid">
-                    <div class="card-topo">
-                        <h3>Problema #<?php echo $id_relato_seguro; ?></h3>
-                        <span class="status"><?php echo $status_seguro; ?></span>
-                    </div>
-
-                    <div class="card-conteudo">
-                        <p><strong>Data de registro:</strong> <?php echo $data_segura; ?></p>
-                        <p><strong>Laboratório:</strong> <?php echo htmlspecialchars($relato['laboratorio'], ENT_QUOTES, 'UTF-8'); ?></p>
-                        <p><strong>Equipamento:</strong> <?php echo htmlspecialchars($relato['equipamento'], ENT_QUOTES, 'UTF-8'); ?></p>
-                        <p><strong>Categoria:</strong> <?php echo htmlspecialchars($relato['categoria'], ENT_QUOTES, 'UTF-8'); ?></p>
-                        <p><strong>Descrição:</strong></p>
-                        <p><?php echo $descricao_segura; ?></p>
-                    </div>
-
-                    <div class="card-rodape">
-                        <a href="visualizar_problema.php?id_relato=<?php echo $id_relato_seguro; ?>">
-                            <button>Visualizar</button>
-                        </a>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+            <ul class="registro">
+                <?php foreach ($relatos as $relato): ?>
+                    <?php
+                        $id_relato_seguro  = (int) $relato['id_relato'];
+                        $data_segura       = date('d/m/Y H:i', strtotime($relato['DATA']));
+                        $descricao_segura  = htmlspecialchars($relato['descricao'], ENT_QUOTES, 'UTF-8');
+                    ?>
+                    <li>
+                        <div>
+                            <span class="numero-chamado">Nº <?php echo $id_relato_seguro; ?></span>
+                            <?php echo etiqueta($relato['STATUS']); ?>
+                        </div>
+                        <div>
+                            <p class="descricao-chamado"><?php echo $descricao_segura; ?></p>
+                            <p class="meta">
+                                <?php echo htmlspecialchars($relato['laboratorio'], ENT_QUOTES, 'UTF-8'); ?>
+                                &middot; <?php echo htmlspecialchars($relato['equipamento'], ENT_QUOTES, 'UTF-8'); ?>
+                                &middot; <?php echo htmlspecialchars($relato['categoria'], ENT_QUOTES, 'UTF-8'); ?>
+                                &middot; <?php echo $data_segura; ?>
+                            </p>
+                        </div>
+                        <a href="visualizar_problema.php?id_relato=<?php echo $id_relato_seguro; ?>" class="botao botao-secundario">Ver chamado</a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
         <?php else: ?>
-            <h2>Nenhum relato encontrado</h2>
+            <div class="vazio">
+                <p>Nenhum chamado por aqui. Viu algo quebrado no laboratório?</p>
+                <a href="problema.php" class="botao">Relatar problema</a>
+            </div>
         <?php endif; ?>
-
-        <p><a href="problema.php"><button type="button">Relatar Problema</button></a></p>
     </main>
 
     <?php rodape(); ?>

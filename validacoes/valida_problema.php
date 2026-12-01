@@ -16,6 +16,36 @@
         exit();
     }
 
+    if (empty($_POST) && isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 0) {
+        $_SESSION['falha'] = "A imagem é grande demais. O limite é 2 MB.";
+        header("Location: ../paginas/problema.php");
+        exit();
+    }
+
+    $categoria   = isset($_POST['rad_categoria']) ? (int) $_POST['rad_categoria'] : 0;
+    $equipamento = isset($_POST['sel_equipamento']) ? (int) $_POST['sel_equipamento'] : 0;
+    $descricao   = isset($_POST['txt_descricao']) ? trim($_POST['txt_descricao']) : "";
+    $usuario     = (int) $_SESSION['id_user'];
+
+    $_SESSION['form_problema'] = array('descricao' => $descricao, 'categoria' => $categoria);
+
+    $erro = "";
+    if ($categoria <= 0) {
+        $erro = "Escolha a categoria do problema.";
+    } elseif ($equipamento <= 0) {
+        $erro = "Escolha o equipamento com problema.";
+    } elseif ($descricao === "") {
+        $erro = "Descreva o problema.";
+    } elseif (mb_strlen($descricao) > 1000) {
+        $erro = "A descrição deve ter no máximo 1000 caracteres.";
+    }
+
+    if ($erro !== "") {
+        $_SESSION['falha'] = $erro;
+        header("Location: ../paginas/problema.php");
+        exit();
+    }
+
     $id_imagem = null;
     $caminhoCompleto = null;
 
@@ -23,8 +53,14 @@
         $imagem = $_FILES['file_imagem'];
         $pastaDestino = '../imagens/imagens_relatos/';
 
+        if ($imagem['error'] === UPLOAD_ERR_INI_SIZE || $imagem['error'] === UPLOAD_ERR_FORM_SIZE) {
+            $_SESSION['falha'] = "A imagem deve ter no máximo 2 MB.";
+            header("Location: ../paginas/problema.php");
+            exit();
+        }
+
         if ($imagem['error'] !== UPLOAD_ERR_OK) {
-            $_SESSION['falha'] = 1;
+            $_SESSION['falha'] = "Não foi possível enviar a imagem. Tente novamente.";
             header("Location: ../paginas/problema.php");
             exit();
         }
@@ -33,7 +69,7 @@
         $extensoesPermitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp');
 
         if (!in_array($extensao, $extensoesPermitidas)) {
-            $_SESSION['falha'] = 1;
+            $_SESSION['falha'] = "Formato de imagem não aceito. Use JPG, PNG ou WEBP.";
             header("Location: ../paginas/problema.php");
             exit();
         }
@@ -42,7 +78,7 @@
         $mimesPermitidos = array('image/jpeg', 'image/png', 'image/gif', 'image/webp');
 
         if (!in_array($tipo_mime, $mimesPermitidos)) {
-            $_SESSION['falha'] = 1;
+            $_SESSION['falha'] = "O arquivo enviado não é uma imagem válida.";
             header("Location: ../paginas/problema.php");
             exit();
         }
@@ -55,7 +91,7 @@
         $caminhoCompleto = $pastaDestino . $novoNome;
 
         if (!move_uploaded_file($imagem['tmp_name'], $caminhoCompleto)) {
-            $_SESSION['falha'] = 1;
+            $_SESSION['falha'] = "Não foi possível salvar a imagem. Tente novamente.";
             header("Location: ../paginas/problema.php");
             exit();
         }
@@ -72,27 +108,19 @@
 
         mysqli_stmt_bind_param($stmti, "s", $caminhoCompleto);
 
-        if (mysqli_stmt_execute($stmti)) {
+        try {
+            mysqli_stmt_execute($stmti);
             $id_imagem = mysqli_stmt_insert_id($stmti);
             mysqli_stmt_close($stmti);
-        } else {
+        } catch (mysqli_sql_exception $e) {
             mysqli_stmt_close($stmti);
             if (file_exists($caminhoCompleto)) {
                 unlink($caminhoCompleto);
             }
-            $_SESSION['falha'] = 1;
+            $_SESSION['falha'] = "Não foi possível salvar a imagem. Tente novamente.";
             header("Location: ../paginas/problema.php");
             exit();
         }
-    }
-
-    $categoria   = (int) $_POST['rad_categoria'];
-    $equipamento = (int) $_POST['sel_equipamento'];
-    $descricao   = trim($_POST['txt_descricao']);
-    $usuario     = (int) $_SESSION['id_user'];
-
-    if ($equipamento <= 0) {
-        $equipamento = null;
     }
 
     date_default_timezone_set('America/Sao_Paulo');
@@ -108,6 +136,7 @@
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
 
+        unset($_SESSION['form_problema']);
         $_SESSION["sucesso"] = 1;
         header("Location: ../paginas/principal.php");
         exit();
@@ -118,7 +147,7 @@
         if ($caminhoCompleto !== null && file_exists($caminhoCompleto)) {
             unlink($caminhoCompleto);
         }
-        $_SESSION['falha'] = 1;
+        $_SESSION['falha'] = "Não foi possível registrar o chamado. Tente novamente.";
         header("Location: ../paginas/problema.php");
         exit();
     }
