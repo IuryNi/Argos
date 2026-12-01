@@ -3,6 +3,11 @@
       session_start();
     }
     require_once("cabecalho-rodape.php");
+
+    if (isset($_SESSION['id_user'])) {
+        header("Location: ../index.php");
+        exit();
+    }
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">

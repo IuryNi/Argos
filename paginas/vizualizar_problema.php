@@ -3,6 +3,11 @@
     require_once("cabecalho-rodape.php");
     require_once("../conecta.php");
 
+    if (!isset($_SESSION['id_user'])) {
+        header("Location: ../index.php");
+        exit();
+    }
+
     $relato = [];
     $id_relato = (int) $_GET['id_relato'];
     $query = " 

@@ -6,7 +6,7 @@
     require_once("../conecta.php");
     require_once("cabecalho-rodape.php");
 
-    if (!isset($_SESSION['id_user'])) {
+    if (!isset($_SESSION['id_user']) || $_SESSION['nivel'] == 3) {
         header("Location: ../index.php");
         exit();
     }

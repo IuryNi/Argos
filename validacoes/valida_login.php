@@ -9,8 +9,6 @@
     mysqli_stmt_execute($stmt);
     $user = mysqli_fetch_all(mysqli_stmt_get_result($stmt));
 
-    print_r($user);
-    
     if ($user && hash_equals($user[0][2], $hash)) {
         session_regenerate_id(true);
         $_SESSION['id_user'] = $user[0][0];

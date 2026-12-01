@@ -8,7 +8,6 @@
     }
 
     function cabecalho(int $tipo){
-      print_r($_SESSION);
       if(isset($_SESSION['nome'])){
         $nome = $_SESSION['nome'];
         $nomes = explode(' ',$nome);
@@ -21,7 +20,8 @@
         if($tipo == 1){
           echo
           "<a href='login.php'><img src='../imagens/perfil_nulo.png' heigth=50px width=50px></a><br>".
-          $primeiro_nome;
+          $primeiro_nome .
+          " <a href='../validacoes/logout.php'>Sair</a>";
         }
       echo
       "</div>

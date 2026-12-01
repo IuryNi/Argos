@@ -3,6 +3,11 @@
     require_once("cabecalho-rodape.php");
     require_once("../conecta.php");
 
+    if (!isset($_SESSION['id_user'])) {
+        header("Location: ../index.php");
+        exit();
+    }
+
     $dadoslab = mysqli_query($con, "SELECT * FROM vw_laboratorios;");
     $labs = mysqli_fetch_all($dadoslab, 2);
 
