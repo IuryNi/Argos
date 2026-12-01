@@ -150,7 +150,7 @@
             
             <form method="POST" action="<?php echo $_SERVER['PHP_SELF']; ?>">
                 <div class="modal-campo">
-                    <p>Deseja realmente excluir o laboratório <strong><?php echo $_GET['nome']; ?></strong>?</p>
+                    <p>Deseja realmente excluir o laboratório <strong><?php echo htmlspecialchars($_GET['nome'] ?? ''); ?></strong>?</p>
                     
                     <input type="hidden" name="id_lab" value="<?php echo (int) ($_GET['id_lab'] ?? 0); ?>">                    
                     

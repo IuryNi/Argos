@@ -10,7 +10,7 @@
         r.descricao,
         r.DATA,
         u.nome,
-        r.fk_id_relato_interacao,
+        ri.STATUS,
         c.descritivo,
         e.identificacao,
         i.caminho,
@@ -18,6 +18,8 @@
     FROM tb_relatos AS r
     LEFT JOIN tb_users AS u
     ON fk_id_user=id_user
+    LEFT JOIN tb_relatos_interacoes AS ri
+    ON fk_id_relato_interacao=id_relato_interacao
     LEFT JOIN tb_categorias AS c
     ON fk_id_categoria=id_categoria
     LEFT JOIN tb_equipamentos AS e

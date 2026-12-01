@@ -109,7 +109,6 @@
         <p>
             Selecione o equipamento: <br>
             <select name="sel_equipamento" required>
-                <option value="-1">Outro</option>
                 <?php
                     if (empty($dispositivos)) {
                         echo "<option value=''>Nenhum equipamento neste laboratório</option>";

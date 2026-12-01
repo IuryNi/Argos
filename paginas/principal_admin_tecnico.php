@@ -6,6 +6,11 @@
     require_once("../conecta.php");
     require_once("cabecalho-rodape.php");
 
+    if (!isset($_SESSION['id_user'])) {
+        header("Location: ../index.php");
+        exit();
+    }
+
     $dadosstatus = mysqli_query($con, "SELECT DISTINCT STATUS FROM tb_relatos_interacoes ORDER BY STATUS;");
     $lista_status = mysqli_fetch_all($dadosstatus);
 
