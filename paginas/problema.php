@@ -1,5 +1,8 @@
 <?php
-    session_start();
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
     require_once("cabecalho-rodape.php");
     require_once("../conecta.php");
 
@@ -8,54 +11,70 @@
         exit();
     }
 
-    $dadoslab = mysqli_query($con, "SELECT * FROM vw_laboratorios;");
-    $labs = mysqli_fetch_all($dadoslab, 2);
+    if (!isset($_SESSION['nivel'])) {
+        header("Location: login.php");
+        exit();
+    }
 
-    $dadoscat = mysqli_query($con, "SELECT * FROM vw_categorias;");
-    $cats = mysqli_fetch_all($dadoscat, 2);
+    $nivel_sessao = (int) $_SESSION['nivel'];
+    if ($nivel_sessao === 1 || $nivel_sessao === 2) {
+        header("Location: principal_admin_tecnico.php");
+        exit();
+    }
+    if ($nivel_sessao !== 3) {
+        header("Location: login.php");
+        exit();
+    }
 
-    if (isset($_POST['visualizar'])) {
-        if (isset($_FILES['file_imagem']) && $_FILES['file_imagem']['error'] == 0) {
+    $labs = array();
+    $sql_labs = "SELECT * FROM vw_laboratorios";
+    $dadoslab = mysqli_query($con, $sql_labs);
+    if ($dadoslab) {
+        while ($linha_lab = mysqli_fetch_array($dadoslab, MYSQLI_NUM)) {
+            $labs[] = array($linha_lab[0], $linha_lab[1]);
+        }
+        mysqli_free_result($dadoslab);
+    }
 
-            $tipo = mime_content_type($_FILES['file_imagem']['tmp_name']);
+    $cats = array();
+    $sql_cats = "SELECT * FROM vw_categorias";
+    $dadoscat = mysqli_query($con, $sql_cats);
+    if ($dadoscat) {
+        while ($linha_cat = mysqli_fetch_array($dadoscat, MYSQLI_NUM)) {
+            $cats[] = array($linha_cat[0], $linha_cat[1]);
+        }
+        mysqli_free_result($dadoscat);
+    }
 
-            $tipos_permitidos = ['image/jpeg', 'image/png', 'image/webp'];
-
-            if (in_array($tipo, $tipos_permitidos)) {
-                $_SESSION['imagem_temp'] = base64_encode(
-                    file_get_contents($_FILES['file_imagem']['tmp_name'])
-                );
-
-                $_SESSION['tipo_imagem'] = $tipo;
-            }
+    $id_lab = 0;
+    if (isset($_GET['sel_lab']) && (int) $_GET['sel_lab'] > 0) {
+        $id_lab = (int) $_GET['sel_lab'];
+    } else {
+        if (count($labs) > 0) {
+            $id_lab = (int) $labs[0][0];
         }
     }
 
-    if (isset($_POST['remover_imagem'])) {
-        unset($_SESSION['imagem_temp']);
-        unset($_SESSION['tipo_imagem']);
-    }
-
-    if (isset($_GET['sel_lab']) && (int)$_GET['sel_lab'] > 0) {
-        $id_lab = (int) $_GET['sel_lab'];
-    } else {
-        $id_lab = !empty($labs) ? (int)$labs[0][0] : 0;
-    }
-
-    $dispositivos = [];
-
+    $dispositivos = array();
     if ($id_lab > 0) {
         $stmt = mysqli_prepare($con, "CALL proc_equipamentos_laboratorio(?);");
-        mysqli_stmt_bind_param($stmt, "i", $id_lab);
-        mysqli_stmt_execute($stmt);
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, "i", $id_lab);
+            mysqli_stmt_execute($stmt);
+            $dadosdisp = mysqli_stmt_get_result($stmt);
 
-        $dadosdisp = mysqli_stmt_get_result($stmt);
-        $dispositivos = mysqli_fetch_all($dadosdisp, MYSQLI_NUM);
-
-        mysqli_stmt_close($stmt);
+            if ($dadosdisp) {
+                while ($linha_disp = mysqli_fetch_array($dadosdisp, MYSQLI_NUM)) {
+                    $dispositivos[] = array($linha_disp[0], $linha_disp[1] . " - " . $linha_disp[2]);
+                }
+                mysqli_free_result($dadosdisp);
+            }
+            mysqli_stmt_close($stmt);
+        }
     }
-?>
 
+    $id_usuario_sessao = (int) $_SESSION['id_user'];
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 
@@ -72,77 +91,90 @@
 
     <?php cabecalho(2); ?>
 
-    <?php
-        if (isset($_SESSION['falha'])) {
-            echo "<p style='color: red;'>Falha ao cadastrar Problema!!</p>";
-            unset($_SESSION['falha']);
-        }
-    ?>
+    <main>
+        <?php
+            if (isset($_SESSION['falha'])) {
+                echo "<p style='color: red;'>Falha ao registrar problema!!</p>";
+                unset($_SESSION['falha']);
+            }
+        ?>
 
-    <p>
-        <a href="principal.php">
-            <button type="button">< Voltar</button>
-        </a>
-    </p>
-
-    <form action="problema.php" method="get">
         <p>
-            Selecione o laboratório: <br>
-            <select name="sel_lab">
-                <?php
-                    foreach ($labs as $lab) {
-                        $selected = ($lab[0] == $id_lab) ? "selected" : "";
-                        echo "<option value='{$lab[0]}' $selected>{$lab[1]}</option>";
-                    }
-                ?>
-            </select>
-
-            <input type="submit" value="Pesquisar">
-        </p>
-    </form>
-
-    <form action="../validacoes/valida_problema.php" method="post" enctype="multipart/form-data">
-        <p>
-            Selecione a categoria do problema:<br>
-            <?php
-                foreach ($cats as $cat) {
-                    echo "<label><input type='radio' name='rad_categoria' value='{$cat[0]}' required> {$cat[1]}</label> ";
-                }
-            ?>
+            <a href="principal.php">
+                <button type="button">&lt; Voltar</button>
+            </a>
         </p>
 
-        <p>
-            Selecione o equipamento: <br>
-            <select name="sel_equipamento" required>
-                <?php
-                    if (empty($dispositivos)) {
-                        echo "<option value=''>Nenhum equipamento neste laboratório</option>";
-                    } else {
-                        foreach ($dispositivos as $dispositivo) {
-                            echo "<option value='{$dispositivo[0]}'>{$dispositivo[1]} - {$dispositivo[2]}</option>";
+        <form action="problema.php" method="get">
+            <p>
+                <label for="sel_lab">Selecione o laboratório:</label><br>
+                <select name="sel_lab" id="sel_lab">
+                    <?php
+                        foreach ($labs as $lab) {
+                            $lab_id_seguro = (int) $lab[0];
+                            $lab_nome_seguro = htmlspecialchars($lab[1], ENT_QUOTES, 'UTF-8');
+                            $selected = "";
+                            if ($lab_id_seguro === $id_lab) {
+                                $selected = "selected";
+                            }
+                            echo "<option value='" . $lab_id_seguro . "' " . $selected . ">" . $lab_nome_seguro . "</option>";
                         }
+                    ?>
+                </select>
+
+                <input type="submit" value="Pesquisar">
+            </p>
+        </form>
+
+        <form action="../validacoes/valida_problema.php" method="post" enctype="multipart/form-data">
+            <p>
+                Selecione a categoria do problema:<br>
+                <?php
+                    foreach ($cats as $cat) {
+                        $cat_id_seguro = (int) $cat[0];
+                        $cat_nome_seguro = htmlspecialchars($cat[1], ENT_QUOTES, 'UTF-8');
+                        echo "<label><input type='radio' name='rad_categoria' value='" . $cat_id_seguro . "' required> " . $cat_nome_seguro . "</label> ";
                     }
                 ?>
-            </select>
-        </p>
+            </p>
 
-        <p>
-            Descrição:<br>
-            <input type="text" name="txt_descricao" placeholder="Descreva o problema" required>
-        </p>
+            <p>
+                <label for="sel_equipamento">Selecione o equipamento:</label><br>
+                <select name="sel_equipamento" id="sel_equipamento" required>
+                    <?php
+                        if (count($dispositivos) === 0) {
+                            echo "<option value=''>Nenhum equipamento neste laboratório</option>";
+                        } else {
+                            foreach ($dispositivos as $dispositivo) {
+                                $disp_id_seguro = (int) $dispositivo[0];
+                                $disp_nome_seguro = htmlspecialchars($dispositivo[1], ENT_QUOTES, 'UTF-8');
+                                echo "<option value='" . $disp_id_seguro . "'>" . $disp_nome_seguro . "</option>";
+                            }
+                        }
+                    ?>
+                </select>
+            </p>
 
-        <p>Selecione uma imagem do Problema (opcional):</p>
-        <input type="file" name="file_imagem" accept="image/jpeg,image/png,image/webp">
+            <p>
+                <label for="txt_descricao">Descrição:</label><br>
+                <input type="text" id="txt_descricao" name="txt_descricao" placeholder="Descreva o problema" required>
+            </p>
 
-        <input type="hidden" name="id_usuario" value="<?php echo $_SESSION['id_user'] ?? 0; ?>">
-        <input type="hidden" name="id_laboratorio" value="<?php echo $id_lab; ?>">
+            <p>
+                <label for="file_imagem">Selecione uma imagem do Problema (opcional):</label>
+            </p>
+            <input type="file" id="file_imagem" name="file_imagem" accept="image/jpeg,image/png,image/webp">
 
-        <p>
-            <input type="submit" value="Registrar problema">
-        </p>
-    </form>
+            <input type="hidden" name="id_usuario" value="<?php echo $id_usuario_sessao; ?>">
+            <input type="hidden" name="id_laboratorio" value="<?php echo $id_lab; ?>">
 
-    <p><?php rodape(); ?></p>
-    
+            <p>
+                <input type="submit" value="Registrar problema">
+            </p>
+        </form>
+    </main>
+
+    <?php rodape(); ?>
+
 </body>
 </html>
