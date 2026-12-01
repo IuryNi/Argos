@@ -1,7 +1,7 @@
 <?php
     require_once("cabecalho-rodape.php");
     require_once("../conecta.php");
-    $dados = mysqli_query($con, "SELECT * FROM `tb_cursos`");
+    $dados = mysqli_query($con, "SELECT * FROM vw_cursos");
     $cursos = mysqli_fetch_all($dados,2);
 ?>
 <!DOCTYPE html>

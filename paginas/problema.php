@@ -3,10 +3,10 @@
     require_once("cabecalho-rodape.php");
     require_once("../conecta.php");
 
-    $dadoslab = mysqli_query($con, "SELECT id_laboratorio, descritivo FROM tb_laboratorios;");
+    $dadoslab = mysqli_query($con, "SELECT * FROM vw_laboratorios;");
     $labs = mysqli_fetch_all($dadoslab, 2);
 
-    $dadoscat = mysqli_query($con, "SELECT id_categoria, descritivo FROM tb_categorias;");
+    $dadoscat = mysqli_query($con, "SELECT * FROM vw_categorias;");
     $cats = mysqli_fetch_all($dadoscat, 2);
 
     if (isset($_POST['visualizar'])) {
@@ -40,7 +40,7 @@
     $dispositivos = [];
 
     if ($id_lab > 0) {
-        $stmt = mysqli_prepare($con, "SELECT id_equipamento, identificacao FROM tb_equipamentos WHERE fk_id_laboratorio = ?");
+        $stmt = mysqli_prepare($con, "CALL proc_equipamentos_laboratorio(?);");
         mysqli_stmt_bind_param($stmt, "i", $id_lab);
         mysqli_stmt_execute($stmt);
 
@@ -115,7 +115,7 @@
                         echo "<option value=''>Nenhum equipamento neste laboratório</option>";
                     } else {
                         foreach ($dispositivos as $dispositivo) {
-                            echo "<option value='{$dispositivo[0]}'>{$dispositivo[1]}</option>";
+                            echo "<option value='{$dispositivo[0]}'>{$dispositivo[1]} - {$dispositivo[2]}</option>";
                         }
                     }
                 ?>

@@ -46,9 +46,20 @@
 
 
     print_r($_POST);
-    // temporario
-    $labs = mysqli_query($con,"SELECT * FROM tb_laboratorios;");
+    $labs = mysqli_query($con,"SELECT * FROM vw_laboratorios;");
     $labs = mysqli_fetch_all($labs);
+
+    $equipamentos = [];
+    $ver_lab = isset($_GET['ver_lab']) ? (int) $_GET['ver_lab'] : 0;
+
+    if ($ver_lab > 0) {
+        $stmt = mysqli_prepare($con, "CALL proc_equipamentos_laboratorio(?);");
+        mysqli_stmt_bind_param($stmt, "i", $ver_lab);
+        mysqli_stmt_execute($stmt);
+        $resultado = mysqli_stmt_get_result($stmt);
+        $equipamentos = mysqli_fetch_all($resultado);
+        mysqli_stmt_close($stmt);
+    }
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -83,7 +94,7 @@
                     <td><?php echo $lab[0]; ?></td>
                     <td><?php echo $lab[1]; ?></td>
                     <td>
-                        <a href="php echo $lab[0]; ?>">Visualizar dispositivos</a>
+                        <a href="?ver_lab=<?php echo $lab[0]; ?>">Visualizar dispositivos</a>
                     </td>
                     <td><a href="?id_lab=<?php echo $lab[0]; ?>&nome=<?php echo $lab[1]; ?>#modal-excluir-lab">Excluir</a></td>
                 </tr>
@@ -92,6 +103,30 @@
     </table>
 
     <p><a href="#modal-novo-lab"><button type="button">Adicionar novo laboratório</button></a></p>
+
+    <?php if ($ver_lab > 0): ?>
+        <h2>Dispositivos do laboratório #<?php echo $ver_lab; ?>:</h2>
+        <table border="1">
+            <tr>
+                <th>id_equipamento</th>
+                <th>Descritivo</th>
+                <th>Identificação</th>
+            </tr>
+            <?php if (empty($equipamentos)): ?>
+                <tr>
+                    <td colspan="3">Nenhum dispositivo neste laboratório.</td>
+                </tr>
+            <?php else: ?>
+                <?php foreach ($equipamentos as $equipamento): ?>
+                    <tr>
+                        <td><?php echo $equipamento[0]; ?></td>
+                        <td><?php echo $equipamento[1]; ?></td>
+                        <td><?php echo $equipamento[2]; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </table>
+    <?php endif; ?>
 
     <div id="modal-novo-lab" class="modal-fundo">
         <div class="modal-janela">

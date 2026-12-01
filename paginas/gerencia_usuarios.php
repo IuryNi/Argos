@@ -28,21 +28,15 @@
         }
     }
 
-    // temporario
-    $query = "
-    SELECT u.id_user,
-        u.nome,
-        u.email,
-        c.descritivo,
-        n.descritivo
-    FROM tb_users AS u
-    INNER JOIN tb_cursos AS c
-    ON fk_id_curso=id_curso
-    INNER JOIN tb_nivel_users AS n
-    ON fk_id_nivel_user=id_nivel_user;
-    ";
-    $users = mysqli_query($con, $query);
-    $users = mysqli_fetch_all($users);
+    $stmt = mysqli_prepare($con, "CALL proc_usuarios(?);");
+    mysqli_stmt_bind_param($stmt, "i", $id_usuario);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+    $users = mysqli_fetch_all($resultado);
+    mysqli_stmt_close($stmt);
+
+    $dadosniveis = mysqli_query($con, "SELECT * FROM vw_niveis_users;");
+    $niveis = mysqli_fetch_all($dadosniveis);
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -77,8 +71,8 @@
                 <tr>
                     <td><?php echo $user[0]; ?></td>
                     <td><?php echo $user[1]; ?></td>
-                    <td><?php echo $user[2]; ?></td>
                     <td><?php echo $user[3]; ?></td>
+                    <td><?php echo $user[2]; ?></td>
 
                     <td><a href="?id_user=<?php echo $user[0]; ?>&nome=<?php echo urlencode($user[1]); ?>#modal-editar-nivel-user"><?php echo $user[4]; ?></a></td>
                 </tr>
@@ -94,9 +88,11 @@
                 <div class="modal-campo">
                     <p>Selecione o nível do usuário <strong><?php echo htmlspecialchars($_GET['nome'] ?? ''); ?></strong>:</p>
                     
-                    <label><input type="radio" name="rad_nivel" value="1" required> Administrador</label>
-                    <label><input type="radio" name="rad_nivel" value="2"> Técnico</label>
-                    <label><input type="radio" name="rad_nivel" value="3"> Solicitante</label>
+                    <?php
+                        foreach ($niveis as $nivel) {
+                            echo "<label><input type='radio' name='rad_nivel' value='{$nivel[0]}' required> {$nivel[1]}</label> ";
+                        }
+                    ?>
                     
                     <input type="hidden" name="id_user" value="<?php echo (int) ($_GET['id_user'] ?? 0); ?>">
 
