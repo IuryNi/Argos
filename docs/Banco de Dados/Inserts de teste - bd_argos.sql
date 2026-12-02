@@ -1,6 +1,6 @@
 -- =====================================================================
 --  ARGOS - Dados de teste
---  Rode DEPOIS do bd_argos.sql (ele já cria: níveis 1-3, curso 1 (ADS),
+--  Opcional. Rode DEPOIS do "Script completo - bd_argos.sql" (ele já cria: níveis 1-3, curso 1 (ADS),
 --  categorias 1-6 e o admin id 1).
 --  Senha de TODOS os usuários abaixo: 123456
 -- =====================================================================
@@ -60,18 +60,19 @@ INSERT INTO tb_users (id_user, nome, email, senha, fk_id_curso, fk_id_nivel_user
     (9, 'Mariana Oliveira', 'mariana.oliveira@argos.com', '3cb1f6c6dc63a4e4c9d3bb6bc36be805d739130b4f7e319325b77d4c207bd0db', 3, 3);
 
 -- ---------------- Imagens ----------------
--- Os arquivos não existem de verdade; os caminhos servem só para testar as consultas.
+-- Imagens ilustrativas em imagens/exemplos/ (caminho relativo às pastas paginas/ e validacoes/).
+-- Para usar fotos reais, substitua os arquivos mantendo os mesmos nomes.
 INSERT INTO tb_imagens (id_imagem, caminho) VALUES
-    (1, 'uploads/relato_01.jpg'),
-    (2, 'uploads/relato_03.jpg'),
-    (3, 'uploads/relato_05.jpg'),
-    (4, 'uploads/relato_07.jpg'),
-    (5, 'uploads/relato_09.jpg'),
-    (6, 'uploads/relato_10.jpg'),
-    (7, 'uploads/relato_11.jpg'),
-    (8, 'uploads/relato_14.jpg'),
-    (9, 'uploads/relato_16.jpg'),
-    (10, 'uploads/relato_17.jpg');
+    (1, '../imagens/exemplos/relato_01.jpg'),
+    (2, '../imagens/exemplos/relato_03.jpg'),
+    (3, '../imagens/exemplos/relato_05.jpg'),
+    (4, '../imagens/exemplos/relato_07.jpg'),
+    (5, '../imagens/exemplos/relato_09.jpg'),
+    (6, '../imagens/exemplos/relato_10.jpg'),
+    (7, '../imagens/exemplos/relato_11.jpg'),
+    (8, '../imagens/exemplos/relato_14.jpg'),
+    (9, '../imagens/exemplos/relato_16.jpg'),
+    (10, '../imagens/exemplos/relato_17.jpg');
 
 -- ---------------- Interações (1 por relato, mesmo id do relato) ----------------
 INSERT INTO tb_relatos_interacoes (id_relato_interacao, STATUS, urgencia) VALUES
