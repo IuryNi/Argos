@@ -4,6 +4,8 @@
 --  categorias 1-6 e o admin id 1).
 --  Senha de TODOS os usuários abaixo: 123456
 -- =====================================================================
+-- Lê o arquivo como UTF-8, qualquer que seja o cliente (evita acentos quebrados como "AnÃ¡lise").
+SET NAMES utf8mb4;
 USE bd_argos;
 
 -- ---------------- Cursos ----------------

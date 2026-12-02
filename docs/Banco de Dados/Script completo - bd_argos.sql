@@ -20,6 +20,8 @@
 --  Script de criação do banco (MySQL / MariaDB) - Modelo v1 (relato ligado ao equipamento)
 -- =====================================================================
 
+-- Lê o arquivo como UTF-8, qualquer que seja o cliente (evita acentos quebrados como "AnÃ¡lise").
+SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS bd_argos;
 CREATE DATABASE bd_argos CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE bd_argos;
@@ -144,6 +146,8 @@ VALUES ('Administrador', 'admin@argos.com',
 --  Rode DEPOIS do "DUMP - bd_argos.sql".
 --  Os parâmetros começam com p_ para não confundir com o nome das colunas.
 -- =====================================================================
+-- Lê o arquivo como UTF-8, qualquer que seja o cliente (evita acentos quebrados como "AnÃ¡lise").
+SET NAMES utf8mb4;
 USE bd_argos;
 
 -- =====================================================================
