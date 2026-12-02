@@ -84,6 +84,12 @@ Com os **dados de teste** importados, também existem estes usuários, todos com
 
 Quando o administrador usa **Resetar senha**, a senha do usuário volta a ser `Argos@123`.
 
+## Manual e vídeo
+
+- **Manual de utilização:** [`docs/Manual/Manual_Argos.pdf`](docs/Manual/Manual_Argos.pdf), com o
+  passo a passo de cada operação, com capturas de tela, separado por nível de usuário
+- **Vídeo do sistema funcionando:** https://youtu.be/Dxd4YJBu6qM
+
 ## Estrutura de pastas
 
 ```
@@ -97,7 +103,9 @@ Argos/
 ├── imagens/
 │   ├── imagens_relatos/   fotos enviadas pelos usuários (fora do Git)
 │   └── exemplos/          fotos ilustrativas usadas pelos dados de teste
-└── docs/Banco de Dados/   scripts SQL, modelos conceitual e lógico, documentação das procedures
+└── docs/
+    ├── Banco de Dados/    scripts SQL, modelos conceitual e lógico, documentação das procedures
+    └── Manual/            manual de utilização (PDF)
 ```
 
 ## Banco de dados
