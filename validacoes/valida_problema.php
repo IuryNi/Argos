@@ -4,21 +4,27 @@
     }
 
     require_once("../conecta.php");
+    require_once("funcoes_imagem.php");
 
     if (!isset($_SESSION['id_user'])) {
         header("Location: ../index.php");
         exit();
     }
 
+    $voltar = "../paginas/problema.php";
+    if (isset($_POST['id_laboratorio']) && (int) $_POST['id_laboratorio'] > 0) {
+        $voltar .= "?sel_lab=" . (int) $_POST['id_laboratorio'];
+    }
+
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         $_SESSION['falha'] = 1;
-        header("Location: ../paginas/problema.php");
+        header("Location: " . $voltar);
         exit();
     }
 
     if (empty($_POST) && isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 0) {
         $_SESSION['falha'] = "A imagem é grande demais. O limite é 2 MB.";
-        header("Location: ../paginas/problema.php");
+        header("Location: " . $voltar);
         exit();
     }
 
@@ -42,7 +48,7 @@
 
     if ($erro !== "") {
         $_SESSION['falha'] = $erro;
-        header("Location: ../paginas/problema.php");
+        header("Location: " . $voltar);
         exit();
     }
 
@@ -50,75 +56,19 @@
     $caminhoCompleto = null;
 
     if (isset($_FILES['file_imagem']) && $_FILES['file_imagem']['error'] !== UPLOAD_ERR_NO_FILE) {
-        $imagem = $_FILES['file_imagem'];
-        $pastaDestino = '../imagens/imagens_relatos/';
-
-        if ($imagem['error'] === UPLOAD_ERR_INI_SIZE || $imagem['error'] === UPLOAD_ERR_FORM_SIZE) {
-            $_SESSION['falha'] = "A imagem deve ter no máximo 2 MB.";
-            header("Location: ../paginas/problema.php");
+        $envio = salvar_imagem_enviada($_FILES['file_imagem']);
+        if ($envio['erro'] !== "") {
+            $_SESSION['falha'] = $envio['erro'];
+            header("Location: " . $voltar);
             exit();
         }
 
-        if ($imagem['error'] !== UPLOAD_ERR_OK) {
-            $_SESSION['falha'] = "Não foi possível enviar a imagem. Tente novamente.";
-            header("Location: ../paginas/problema.php");
-            exit();
-        }
-
-        $extensao = strtolower(pathinfo($imagem['name'], PATHINFO_EXTENSION));
-        $extensoesPermitidas = array('jpg', 'jpeg', 'png', 'gif', 'webp');
-
-        if (!in_array($extensao, $extensoesPermitidas)) {
-            $_SESSION['falha'] = "Formato de imagem não aceito. Use JPG, PNG ou WEBP.";
-            header("Location: ../paginas/problema.php");
-            exit();
-        }
-
-        $tipo_mime = mime_content_type($imagem['tmp_name']);
-        $mimesPermitidos = array('image/jpeg', 'image/png', 'image/gif', 'image/webp');
-
-        if (!in_array($tipo_mime, $mimesPermitidos)) {
-            $_SESSION['falha'] = "O arquivo enviado não é uma imagem válida.";
-            header("Location: ../paginas/problema.php");
-            exit();
-        }
-
-        if (!is_dir($pastaDestino)) {
-            mkdir($pastaDestino, 0755, true);
-        }
-
-        $novoNome = uniqid('img_') . '.' . $extensao;
-        $caminhoCompleto = $pastaDestino . $novoNome;
-
-        if (!move_uploaded_file($imagem['tmp_name'], $caminhoCompleto)) {
+        $caminhoCompleto = $envio['caminho'];
+        $id_imagem = registrar_imagem($con, $caminhoCompleto);
+        if ($id_imagem <= 0) {
+            apagar_arquivo_imagem($caminhoCompleto);
             $_SESSION['falha'] = "Não foi possível salvar a imagem. Tente novamente.";
-            header("Location: ../paginas/problema.php");
-            exit();
-        }
-
-        $stmti = mysqli_prepare($con, "INSERT INTO tb_imagens (caminho) VALUES (?)");
-        if (!$stmti) {
-            if (file_exists($caminhoCompleto)) {
-                unlink($caminhoCompleto);
-            }
-            $_SESSION['falha'] = 1;
-            header("Location: ../paginas/problema.php");
-            exit();
-        }
-
-        mysqli_stmt_bind_param($stmti, "s", $caminhoCompleto);
-
-        try {
-            mysqli_stmt_execute($stmti);
-            $id_imagem = mysqli_stmt_insert_id($stmti);
-            mysqli_stmt_close($stmti);
-        } catch (mysqli_sql_exception $e) {
-            mysqli_stmt_close($stmti);
-            if (file_exists($caminhoCompleto)) {
-                unlink($caminhoCompleto);
-            }
-            $_SESSION['falha'] = "Não foi possível salvar a imagem. Tente novamente.";
-            header("Location: ../paginas/problema.php");
+            header("Location: " . $voltar);
             exit();
         }
     }
@@ -144,11 +94,11 @@
         if ($stmt instanceof mysqli_stmt) {
             mysqli_stmt_close($stmt);
         }
-        if ($caminhoCompleto !== null && file_exists($caminhoCompleto)) {
-            unlink($caminhoCompleto);
+        if ($caminhoCompleto !== null) {
+            apagar_imagem($con, $id_imagem, $caminhoCompleto);
         }
         $_SESSION['falha'] = "Não foi possível registrar o chamado. Tente novamente.";
-        header("Location: ../paginas/problema.php");
+        header("Location: " . $voltar);
         exit();
     }
 ?>

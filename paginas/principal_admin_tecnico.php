@@ -409,11 +409,7 @@
                                 </a>
 
                                 <?php if ($nivel_sessao === 1): ?>
-                                    <form method="post" action="principal_admin_tecnico.php" data-mensagem="Excluir o chamado #<?php echo $id_seguro; ?>? Essa ação não pode ser desfeita." onsubmit="return confirmar(this);">
-                                        <input type="hidden" name="acao" value="excluir_relato">
-                                        <input type="hidden" name="id_relato" value="<?php echo $id_seguro; ?>">
-                                        <button type="submit" class="perigo">Excluir</button>
-                                    </form>
+                                    <?php echo link_excluir("relato", $id_seguro); ?>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -424,6 +420,20 @@
             <p class="vazio">Nenhum chamado encontrado com esses filtros.</p>
         <?php endif; ?>
 
+        <?php
+            $id_confirmar = pedido_exclusao("relato");
+            if ($nivel_sessao === 1 && $id_confirmar > 0) {
+                foreach ($relatos as $relato) {
+                    if ($relato['id_relato'] === $id_confirmar) {
+                        modal_confirmacao(
+                            "principal_admin_tecnico.php",
+                            "Excluir o chamado #" . $id_confirmar . "? Essa ação não pode ser desfeita.",
+                            array("acao" => "excluir_relato", "id_relato" => $id_confirmar)
+                        );
+                    }
+                }
+            }
+        ?>
     </main>
 
     <?php rodape(); ?>

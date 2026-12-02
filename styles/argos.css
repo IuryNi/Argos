@@ -708,6 +708,22 @@ td .botao {
     background: #ffffff;
 }
 
+.gerenciar-imagem {
+    margin-top: 16px;
+}
+
+.gerenciar-imagem input[type="file"] {
+    display: block;
+    margin: 6px 0 10px;
+}
+
+.acoes-imagem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
 .bloco-edicao form p {
     display: inline-block;
     margin: 0 16px 8px 0;
@@ -781,8 +797,7 @@ td .botao {
     z-index: 9999;
 }
 
-.modal-fundo:target,
-.modal-fundo.aberto {
+.modal-fundo:target {
     display: flex;
 }
 
@@ -942,26 +957,6 @@ td .botao {
 }
 
 /* ---------------- Imagem do chamado ---------------- */
-
-.previa-imagem {
-    display: block;
-    max-width: 320px;
-    max-height: 240px;
-    margin-top: 10px;
-    border: 1px solid var(--fio);
-    padding: 4px;
-    background: #ffffff;
-}
-
-.aviso-campo {
-    color: var(--vermelho);
-    font-size: 0.85rem;
-    margin: 6px 0 0;
-}
-
-.aviso-campo:empty {
-    display: none;
-}
 
 .sem-imagem {
     padding: 28px 16px;
@@ -1222,8 +1217,30 @@ button.modal-fechar:hover {
     gap: 8px 28px;
 }
 
+/* Menu abre/fecha só com CSS: o label controla o checkbox escondido. */
+.menu-alternar {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .botao-menu {
     display: none;
+    cursor: pointer;
+}
+
+.botao-menu .icone-fechar,
+.menu-alternar:checked + .botao-menu .icone-abrir {
+    display: none;
+}
+
+.menu-alternar:checked + .botao-menu .icone-fechar {
+    display: inline;
+}
+
+.menu-alternar:focus-visible + .botao-menu {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
 }
 
 @media (max-width: 900px) {
@@ -1231,8 +1248,7 @@ button.modal-fechar:hover {
         flex-wrap: wrap;
     }
 
-    .botao-menu,
-    button.botao-menu {
+    .botao-menu {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1261,7 +1277,7 @@ button.modal-fechar:hover {
         padding-bottom: 12px;
     }
 
-    .cabecalho.menu-aberto .menu-area {
+    .menu-alternar:checked ~ .menu-area {
         display: flex;
     }
 

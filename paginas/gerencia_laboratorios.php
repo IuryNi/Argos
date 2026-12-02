@@ -545,13 +545,7 @@
                                                 <input type="hidden" name="id_equipamento" value="<?php echo $id_d_seguro; ?>">
                                                 <button type="submit" class="botao-secundario">Salvar</button>
                                             </form>
-                                            <form method="post" action="gerencia_laboratorios.php" data-mensagem="Excluir o dispositivo <?php echo $desc_d_seguro . ' - ' . $ident_d_seguro; ?>?" onsubmit="return confirmar(this);">
-                                                <input type="hidden" name="acao" value="excluir_dispositivo">
-                                                <input type="hidden" name="id_lab" value="<?php echo $id_lab_selecionado; ?>">
-                                                <input type="hidden" name="nome_lab" value="<?php echo $nome_lab_attr; ?>">
-                                                <input type="hidden" name="id_equipamento" value="<?php echo $id_d_seguro; ?>">
-                                                <button type="submit" class="perigo">Excluir</button>
-                                            </form>
+                                            <?php echo link_excluir("dispositivo", $id_d_seguro); ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -563,6 +557,25 @@
                 <?php endif; ?>
             </div>
         </div>
+
+        <?php
+            $id_confirmar = pedido_exclusao("dispositivo");
+            foreach ($dispositivos_lab as $disp) {
+                if ($id_confirmar > 0 && $disp[0] === $id_confirmar) {
+                    modal_confirmacao(
+                        "gerencia_laboratorios.php",
+                        "Excluir o dispositivo " . $disp[1] . " - " . $disp[2] . "?",
+                        array(
+                            "acao" => "excluir_dispositivo",
+                            "id_lab" => $id_lab_selecionado,
+                            "nome_lab" => $nome_lab_selecionado,
+                            "id_equipamento" => $id_confirmar
+                        ),
+                        "#modal-dispositivos"
+                    );
+                }
+            }
+        ?>
     </main>
 
     <?php rodape(); ?>

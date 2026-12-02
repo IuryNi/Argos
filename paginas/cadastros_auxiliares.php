@@ -283,11 +283,7 @@
                             <tr>
                                 <td><?php echo $nome_cat_seguro; ?></td>
                                 <td>
-                                    <form method="post" action="cadastros_auxiliares.php" data-mensagem="Excluir a categoria <?php echo $nome_cat_seguro; ?>?" onsubmit="return confirmar(this);">
-                                        <input type="hidden" name="acao" value="excluir_categoria">
-                                        <input type="hidden" name="id_categoria" value="<?php echo $id_cat_seguro; ?>">
-                                        <input type="submit" value="Excluir" class="perigo">
-                                    </form>
+                                    <?php echo link_excluir("categoria", $id_cat_seguro); ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -327,11 +323,7 @@
                             <tr>
                                 <td><?php echo $nome_curso_seguro; ?></td>
                                 <td>
-                                    <form method="post" action="cadastros_auxiliares.php" data-mensagem="Excluir o curso <?php echo $nome_curso_seguro; ?>?" onsubmit="return confirmar(this);">
-                                        <input type="hidden" name="acao" value="excluir_curso">
-                                        <input type="hidden" name="id_curso" value="<?php echo $id_curso_seguro; ?>">
-                                        <input type="submit" value="Excluir" class="perigo">
-                                    </form>
+                                    <?php echo link_excluir("curso", $id_curso_seguro); ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -342,6 +334,30 @@
             <?php endif; ?>
         </section>
         </div>
+
+        <?php
+            $id_confirmar = pedido_exclusao("categoria");
+            foreach ($categorias as $categoria) {
+                if ($id_confirmar > 0 && $categoria['id_categoria'] === $id_confirmar) {
+                    modal_confirmacao(
+                        "cadastros_auxiliares.php",
+                        "Excluir a categoria " . $categoria['descritivo'] . "?",
+                        array("acao" => "excluir_categoria", "id_categoria" => $id_confirmar)
+                    );
+                }
+            }
+
+            $id_confirmar = pedido_exclusao("curso");
+            foreach ($cursos as $curso) {
+                if ($id_confirmar > 0 && $curso['id_curso'] === $id_confirmar) {
+                    modal_confirmacao(
+                        "cadastros_auxiliares.php",
+                        "Excluir o curso " . $curso['descritivo'] . "?",
+                        array("acao" => "excluir_curso", "id_curso" => $id_confirmar)
+                    );
+                }
+            }
+        ?>
     </main>
 
     <?php rodape(); ?>

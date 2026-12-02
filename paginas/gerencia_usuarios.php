@@ -305,11 +305,7 @@
                                 <a href="?id_user=<?php echo $id_u_seguro; ?>&amp;nome=<?php echo $nome_url_seguro; ?>#modal-resetar-senha" class="botao botao-secundario">Resetar senha</a>
 
                                 <?php if ($id_u_seguro !== $id_usuario_sessao): ?>
-                                    <form method="post" action="gerencia_usuarios.php" data-mensagem="Excluir o usuário <?php echo $nome_u_seguro; ?>?" onsubmit="return confirmar(this);">
-                                        <input type="hidden" name="acao" value="excluir_usuario">
-                                        <input type="hidden" name="id_user" value="<?php echo $id_u_seguro; ?>">
-                                        <button type="submit" class="perigo">Excluir</button>
-                                    </form>
+                                    <?php echo link_excluir("usuario", $id_u_seguro); ?>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -317,6 +313,19 @@
                 <?php endif; ?>
             </tbody>
         </table>
+
+        <?php
+            $id_confirmar = pedido_exclusao("usuario");
+            foreach ($users as $user) {
+                if ($id_confirmar > 0 && $user[0] === $id_confirmar && $id_confirmar !== $id_usuario_sessao) {
+                    modal_confirmacao(
+                        "gerencia_usuarios.php",
+                        "Excluir o usuário " . $user[1] . "?",
+                        array("acao" => "excluir_usuario", "id_user" => $id_confirmar)
+                    );
+                }
+            }
+        ?>
 
         <div id="modal-editar-nivel-user" class="modal-fundo">
             <div class="modal-janela">

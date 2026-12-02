@@ -120,7 +120,7 @@
             <h2>1. Onde está o problema?</h2>
             <p>
                 <label for="sel_lab">Laboratório:</label><br>
-                <select name="sel_lab" id="sel_lab" onchange="this.form.submit()">
+                <select name="sel_lab" id="sel_lab">
                     <?php
                         foreach ($labs as $lab) {
                             $lab_id_seguro = (int) $lab[0];
@@ -133,6 +133,7 @@
                         }
                     ?>
                 </select>
+                <input type="submit" value="Ver equipamentos" class="botao-secundario">
             </p>
         </form>
 
@@ -174,10 +175,7 @@
 
             <p>
                 <label for="file_imagem">Foto do problema (opcional): <span class="dica-campo">JPG, PNG ou WEBP, até 2 MB</span></label>
-                <input type="file" id="file_imagem" name="file_imagem" accept="image/jpeg,image/png,image/webp" onchange="previaImagem(this)">
-                <span id="aviso-imagem" class="aviso-campo"></span>
-                <img id="previa-imagem" class="previa-imagem" alt="Prévia da imagem escolhida" hidden>
-                <button type="button" id="remover-imagem" onclick="removerImagem()" hidden>Remover imagem</button>
+                <input type="file" id="file_imagem" name="file_imagem" accept="image/jpeg,image/png,image/webp">
             </p>
 
             <input type="hidden" name="id_usuario" value="<?php echo $id_usuario_sessao; ?>">
