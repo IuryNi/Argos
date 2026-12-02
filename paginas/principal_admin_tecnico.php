@@ -4,6 +4,7 @@
     }
 
     require_once("../conecta.php");
+    require_once("../validacoes/funcoes_imagem.php");
     require_once("cabecalho-rodape.php");
 
     if (!isset($_SESSION['id_user']) || !isset($_SESSION['nivel'])) {
@@ -59,11 +60,12 @@
 
             $id_imagem_vinculada = 0;
             $caminho_imagem_vinculada = "";
+            $id_interacao_vinculada = 0;
             $relato_encontrado = false;
 
             $stmt_busca = mysqli_prepare(
                 $con,
-                "SELECT r.fk_id_imagem, i.caminho
+                "SELECT r.fk_id_imagem, i.caminho, r.fk_id_relato_interacao
                  FROM tb_relatos AS r
                  LEFT JOIN tb_imagens AS i
                      ON r.fk_id_imagem = i.id_imagem
@@ -83,6 +85,9 @@
                         }
                         if ($linha_rel[1] !== null) {
                             $caminho_imagem_vinculada = (string) $linha_rel[1];
+                        }
+                        if ($linha_rel[2] !== null) {
+                            $id_interacao_vinculada = (int) $linha_rel[2];
                         }
                         break;
                     }
@@ -105,40 +110,16 @@
                     mysqli_stmt_close($stmt_del);
 
                     if ($ok_del) {
-                        if ($id_imagem_vinculada > 0) {
-                            $outros_relatos_com_img = 0;
-                            $stmt_outros = mysqli_prepare(
-                                $con,
-                                "SELECT COUNT(*) FROM tb_relatos WHERE fk_id_imagem = ?"
-                            );
-                            if ($stmt_outros) {
-                                mysqli_stmt_bind_param($stmt_outros, "i", $id_imagem_vinculada);
-                                mysqli_stmt_execute($stmt_outros);
-                                $res_outros = mysqli_stmt_get_result($stmt_outros);
-                                if ($res_outros) {
-                                    while ($linha_out = mysqli_fetch_array($res_outros, MYSQLI_NUM)) {
-                                        $outros_relatos_com_img = (int) $linha_out[0];
-                                        break;
-                                    }
-                                    mysqli_free_result($res_outros);
-                                }
-                                mysqli_stmt_close($stmt_outros);
-                            }
+                        // Apaga a foto (só arquivos da pasta de uploads; as imagens de exemplo ficam).
+                        apagar_imagem($con, $id_imagem_vinculada, $caminho_imagem_vinculada);
 
-                            if ($outros_relatos_com_img === 0) {
-                                $stmt_del_img = mysqli_prepare(
-                                    $con,
-                                    "DELETE FROM tb_imagens WHERE id_imagem = ?"
-                                );
-                                if ($stmt_del_img) {
-                                    mysqli_stmt_bind_param($stmt_del_img, "i", $id_imagem_vinculada);
-                                    mysqli_stmt_execute($stmt_del_img);
-                                    mysqli_stmt_close($stmt_del_img);
-                                }
-
-                                if ($caminho_imagem_vinculada !== "" && file_exists($caminho_imagem_vinculada)) {
-                                    unlink($caminho_imagem_vinculada);
-                                }
+                        // Apaga o status/prioridade do relato, que ficaria sem dono.
+                        if ($id_interacao_vinculada > 0) {
+                            $stmt_del_int = mysqli_prepare($con, "DELETE FROM tb_relatos_interacoes WHERE id_relato_interacao = ?");
+                            if ($stmt_del_int) {
+                                mysqli_stmt_bind_param($stmt_del_int, "i", $id_interacao_vinculada);
+                                mysqli_stmt_execute($stmt_del_int);
+                                mysqli_stmt_close($stmt_del_int);
                             }
                         }
 
