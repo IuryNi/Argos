@@ -3,6 +3,8 @@
 --  Rode DEPOIS do "DUMP - bd_argos.sql".
 --  Os parâmetros começam com p_ para não confundir com o nome das colunas.
 -- =====================================================================
+-- Lê o arquivo como UTF-8, qualquer que seja o cliente (evita acentos quebrados como "AnÃ¡lise").
+SET NAMES utf8mb4;
 USE bd_argos;
 
 -- =====================================================================
