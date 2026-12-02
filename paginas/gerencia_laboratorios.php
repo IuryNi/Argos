@@ -64,7 +64,7 @@
                             $_SESSION['erro_lab'] = "Não foi possível cadastrar o laboratório.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt_lab instanceof mysqli_stmt) {
+                        if ($stmt_lab) {
                             mysqli_stmt_close($stmt_lab);
                         }
                         $_SESSION['erro_lab'] = "Falha ao cadastrar o laboratório.";
@@ -127,7 +127,7 @@
                                 $_SESSION['erro_lab'] = "Não foi possível excluir o laboratório.";
                             }
                         } catch (mysqli_sql_exception $e) {
-                            if ($stmt_del_lab instanceof mysqli_stmt) {
+                            if ($stmt_del_lab) {
                                 mysqli_stmt_close($stmt_del_lab);
                             }
                             $_SESSION['erro_lab'] = "Falha ao excluir o laboratório.";
@@ -179,7 +179,7 @@
                             $_SESSION['erro_lab'] = "Não foi possível adicionar o dispositivo.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt_ins_disp instanceof mysqli_stmt) {
+                        if ($stmt_ins_disp) {
                             mysqli_stmt_close($stmt_ins_disp);
                         }
                         $_SESSION['erro_lab'] = "Falha ao adicionar o dispositivo.";
@@ -244,7 +244,7 @@
                             $_SESSION['erro_lab'] = "Não foi possível atualizar o dispositivo.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt_upd_disp instanceof mysqli_stmt) {
+                        if ($stmt_upd_disp) {
                             mysqli_stmt_close($stmt_upd_disp);
                         }
                         $_SESSION['erro_lab'] = "Falha ao atualizar o dispositivo.";
@@ -314,7 +314,7 @@
                                 $_SESSION['erro_lab'] = "Não foi possível excluir o dispositivo.";
                             }
                         } catch (mysqli_sql_exception $e) {
-                            if ($stmt_del_disp instanceof mysqli_stmt) {
+                            if ($stmt_del_disp) {
                                 mysqli_stmt_close($stmt_del_disp);
                             }
                             $_SESSION['erro_lab'] = "Falha ao excluir o dispositivo.";

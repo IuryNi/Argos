@@ -147,7 +147,7 @@
                         $_SESSION['erro_relato'] = "Não foi possível excluir o relato.";
                     }
                 } catch (mysqli_sql_exception $e) {
-                    if ($stmt_del instanceof mysqli_stmt) {
+                    if ($stmt_del) {
                         mysqli_stmt_close($stmt_del);
                     }
                     $_SESSION['erro_relato'] = "Falha ao excluir o relato.";

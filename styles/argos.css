@@ -888,6 +888,27 @@ td .botao {
     margin-top: 0;
 }
 
+/* Página inicial (index.php) */
+.inicio-passos {
+    padding-left: 20px;
+    margin: 0 0 20px;
+}
+
+.inicio-passos li {
+    margin-bottom: 10px;
+    color: var(--texto-suave);
+}
+
+.inicio-passos strong {
+    color: var(--azul);
+}
+
+.inicio-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .acesso form p label {
     display: block;
     margin-bottom: 4px;

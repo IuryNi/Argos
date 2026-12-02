@@ -72,7 +72,7 @@
                             $_SESSION['erro_usuario'] = "Falha ao atualizar o nível de usuário.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt instanceof mysqli_stmt) {
+                        if ($stmt) {
                             mysqli_stmt_close($stmt);
                         }
                         $_SESSION['erro_usuario'] = "Falha ao atualizar o nível de usuário.";
@@ -137,7 +137,7 @@
                         $_SESSION['erro_usuario'] = "Não foi possível resetar a senha.";
                     }
                 } catch (mysqli_sql_exception $e) {
-                    if ($stmt_reset instanceof mysqli_stmt) {
+                    if ($stmt_reset) {
                         mysqli_stmt_close($stmt_reset);
                     }
                     $_SESSION['erro_usuario'] = "Falha ao resetar a senha do usuário.";
@@ -202,7 +202,7 @@
                         $_SESSION['erro_usuario'] = "Não foi possível excluir o usuário.";
                     }
                 } catch (mysqli_sql_exception $e) {
-                    if ($stmt_del instanceof mysqli_stmt) {
+                    if ($stmt_del) {
                         mysqli_stmt_close($stmt_del);
                     }
                     $_SESSION['erro_usuario'] = "Falha ao excluir o usuário.";

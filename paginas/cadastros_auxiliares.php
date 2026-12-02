@@ -55,7 +55,7 @@
                             $mensagem_erro = "Não foi possível cadastrar a categoria.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt_cat instanceof mysqli_stmt) {
+                        if ($stmt_cat) {
                             mysqli_stmt_close($stmt_cat);
                         }
                         $mensagem_erro = "Falha ao cadastrar categoria (verifique se já existe).";
@@ -109,7 +109,7 @@
                                 $mensagem_erro = "Não foi possível remover a categoria.";
                             }
                         } catch (mysqli_sql_exception $e) {
-                            if ($stmt_del_cat instanceof mysqli_stmt) {
+                            if ($stmt_del_cat) {
                                 mysqli_stmt_close($stmt_del_cat);
                             }
                             $mensagem_erro = "Falha ao excluir categoria.";
@@ -140,7 +140,7 @@
                             $mensagem_erro = "Não foi possível cadastrar o curso.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt_curso instanceof mysqli_stmt) {
+                        if ($stmt_curso) {
                             mysqli_stmt_close($stmt_curso);
                         }
                         $mensagem_erro = "Falha ao cadastrar curso.";
@@ -194,7 +194,7 @@
                                 $mensagem_erro = "Não foi possível remover o curso.";
                             }
                         } catch (mysqli_sql_exception $e) {
-                            if ($stmt_del_curso instanceof mysqli_stmt) {
+                            if ($stmt_del_curso) {
                                 mysqli_stmt_close($stmt_del_curso);
                             }
                             $mensagem_erro = "Falha ao excluir curso.";

@@ -91,7 +91,7 @@
         header("Location: ../paginas/principal.php");
         exit();
     } catch (mysqli_sql_exception $e) {
-        if ($stmt instanceof mysqli_stmt) {
+        if ($stmt) {
             mysqli_stmt_close($stmt);
         }
         if ($caminhoCompleto !== null) {

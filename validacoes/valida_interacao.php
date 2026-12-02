@@ -132,61 +132,59 @@
         exit();
     }
 
+    // As gravações ficam numa transação: ou tudo é salvo, ou nada é salvo.
+    $ok = false;
+    mysqli_begin_transaction($con);
+
     try {
         if ($id_interacao_atual !== null) {
             $stmt_upd = mysqli_prepare(
                 $con,
                 "UPDATE tb_relatos_interacoes SET STATUS = ?, urgencia = ? WHERE id_relato_interacao = ?"
             );
-            if (!$stmt_upd) {
-                throw new Exception("Falha ao preparar UPDATE de interacao");
-            }
-            mysqli_stmt_bind_param($stmt_upd, "ssi", $status_recebido, $urgencia_recebida, $id_interacao_atual);
-            $ok_upd = mysqli_stmt_execute($stmt_upd);
-            mysqli_stmt_close($stmt_upd);
-
-            if (!$ok_upd) {
-                throw new Exception("Falha ao executar UPDATE de interacao");
+            if ($stmt_upd) {
+                mysqli_stmt_bind_param($stmt_upd, "ssi", $status_recebido, $urgencia_recebida, $id_interacao_atual);
+                $ok = mysqli_stmt_execute($stmt_upd);
+                mysqli_stmt_close($stmt_upd);
             }
         } else {
+            $novo_id_interacao = 0;
             $stmt_ins = mysqli_prepare(
                 $con,
                 "INSERT INTO tb_relatos_interacoes (STATUS, urgencia) VALUES (?, ?)"
             );
-            if (!$stmt_ins) {
-                throw new Exception("Falha ao preparar INSERT de interacao");
-            }
-            mysqli_stmt_bind_param($stmt_ins, "ss", $status_recebido, $urgencia_recebida);
-            $ok_ins = mysqli_stmt_execute($stmt_ins);
-            $novo_id_interacao = (int) mysqli_stmt_insert_id($stmt_ins);
-            mysqli_stmt_close($stmt_ins);
-
-            if (!$ok_ins || $novo_id_interacao <= 0) {
-                throw new Exception("Falha ao inserir interacao");
+            if ($stmt_ins) {
+                mysqli_stmt_bind_param($stmt_ins, "ss", $status_recebido, $urgencia_recebida);
+                if (mysqli_stmt_execute($stmt_ins)) {
+                    $novo_id_interacao = (int) mysqli_stmt_insert_id($stmt_ins);
+                }
+                mysqli_stmt_close($stmt_ins);
             }
 
-            $stmt_link = mysqli_prepare(
-                $con,
-                "UPDATE tb_relatos SET fk_id_relato_interacao = ? WHERE id_relato = ?"
-            );
-            if (!$stmt_link) {
-                throw new Exception("Falha ao vincular interacao ao relato");
-            }
-            mysqli_stmt_bind_param($stmt_link, "ii", $novo_id_interacao, $id_relato);
-            $ok_link = mysqli_stmt_execute($stmt_link);
-            mysqli_stmt_close($stmt_link);
-
-            if (!$ok_link) {
-                throw new Exception("Falha ao executar vinculo da interacao");
+            if ($novo_id_interacao > 0) {
+                $stmt_link = mysqli_prepare(
+                    $con,
+                    "UPDATE tb_relatos SET fk_id_relato_interacao = ? WHERE id_relato = ?"
+                );
+                if ($stmt_link) {
+                    mysqli_stmt_bind_param($stmt_link, "ii", $novo_id_interacao, $id_relato);
+                    $ok = mysqli_stmt_execute($stmt_link);
+                    mysqli_stmt_close($stmt_link);
+                }
             }
         }
-
-        $_SESSION['sucesso_edicao'] = 1;
-        header("Location: ../paginas/visualizar_problema.php?id_relato=" . $id_relato);
-        exit();
-    } catch (Throwable $e) {
-        $_SESSION['falha_edicao'] = 1;
-        header("Location: ../paginas/visualizar_problema.php?id_relato=" . $id_relato);
-        exit();
+    } catch (mysqli_sql_exception $e) {
+        $ok = false;
     }
+
+    if ($ok) {
+        mysqli_commit($con);
+        $_SESSION['sucesso_edicao'] = 1;
+    } else {
+        mysqli_rollback($con);
+        $_SESSION['falha_edicao'] = 1;
+    }
+
+    header("Location: ../paginas/visualizar_problema.php?id_relato=" . $id_relato);
+    exit();
 ?>

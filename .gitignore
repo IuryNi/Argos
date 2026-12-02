@@ -1,0 +1,5 @@
+.DS_Store
+
+# Fotos enviadas pelos usuários (geradas em uso, não vão para o repositório)
+imagens/imagens_relatos/*
+!imagens/imagens_relatos/.gitkeep
