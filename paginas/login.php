@@ -15,32 +15,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Argos</title>
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 <body>
     <?php cabecalho(2); ?>
 
-    <main>
-        <form method="post" action="../validacoes/valida_login.php">
-            <p>
-                <label for="txt_email">Email:</label>
-                <input type="email" id="txt_email" name="txt_email" autocomplete="email" required>
-            </p>
-            <p>
-                <label for="pas_senha">Senha:</label>
-                <input type="password" id="pas_senha" name="pas_senha" autocomplete="current-password" required>
-            </p>
-            <p><input type="submit" value="Entrar"></p>
-        </form>
+    <main class="pagina-acesso">
+        <section class="mito">
+            <div class="mito-faixa"></div>
+            <h1>ARGOS</h1>
+            <p>Na mitologia grega, Argos Panoptes tinha cem olhos. Enquanto alguns dormiam, outros vigiavam, e nada escapava a ele.</p>
+            <p>Aqui, cada aluno que relata um problema no laboratório se torna um desses olhos.</p>
+            <p class="lema">Argos vê. O técnico resolve.</p>
+        </section>
 
-        <?php
-            if (isset($_SESSION['falha'])) {
-                echo "<p>Usuário ou senha inválidos!</p>";
-                unset($_SESSION['falha']);
-            }
-        ?>
+        <div class="acesso">
+            <h2>Entrar</h2>
 
-        <p>Não possui conta? <a href="cadastro.php">Clique aqui</a></p>
+            <?php
+                if (isset($_SESSION['falha'])) {
+                    echo "<p class='alerta alerta-erro'>Usuário ou senha inválidos!</p>";
+                    unset($_SESSION['falha']);
+                }
+            ?>
+
+            <form method="post" action="../validacoes/valida_login.php">
+                <p>
+                    <label for="txt_email">Email:</label>
+                    <input type="email" id="txt_email" name="txt_email" autocomplete="email" required>
+                </p>
+                <p>
+                    <label for="pas_senha">Senha:</label>
+                    <input type="password" id="pas_senha" name="pas_senha" autocomplete="current-password" required>
+                </p>
+                <p><input type="submit" value="Entrar"></p>
+            </form>
+
+            <p>Não possui conta? <a href="cadastro.php">Cadastre-se</a></p>
+        </div>
     </main>
 
     <?php rodape(); ?>

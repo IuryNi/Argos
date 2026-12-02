@@ -41,7 +41,8 @@
                      e.identificacao,
                      i.caminho,
                      u.email,
-                     ri.urgencia
+                     ri.urgencia,
+                     r.fk_id_imagem
               FROM tb_relatos AS r
               LEFT JOIN tb_users AS u
                   ON r.fk_id_user = u.id_user
@@ -53,12 +54,22 @@
                   ON r.fk_id_imagem = i.id_imagem
               LEFT JOIN tb_relatos_interacoes AS ri
                   ON r.fk_id_relato_interacao = ri.id_relato_interacao
-              WHERE r.id_relato = ?
-              LIMIT 1";
+              WHERE r.id_relato = ?";
+
+    // Aluno (nível 3) só pode ver os chamados que ele mesmo abriu.
+    $id_usuario_sessao = (int) $_SESSION['id_user'];
+    if ($nivel === 3) {
+        $query .= " AND r.fk_id_user = ?";
+    }
+    $query .= " LIMIT 1";
 
     $stmt = mysqli_prepare($con, $query);
     if ($stmt) {
-        mysqli_stmt_bind_param($stmt, "i", $id_relato);
+        if ($nivel === 3) {
+            mysqli_stmt_bind_param($stmt, "ii", $id_relato, $id_usuario_sessao);
+        } else {
+            mysqli_stmt_bind_param($stmt, "i", $id_relato);
+        }
         mysqli_stmt_execute($stmt);
         $resultado = mysqli_stmt_get_result($stmt);
 
@@ -143,6 +154,10 @@
     if ($relato[9] !== null && trim((string) $relato[9]) !== "") {
         $urgencia_exibicao = (string) $relato[9];
     }
+
+    // Imagem: administrador e o autor do chamado podem enviar, trocar ou remover. Técnico só vê.
+    $pode_gerenciar_imagem = ($nivel === 1 || $nivel === 3);
+    $tem_imagem = ((int) $relato[10] > 0 && !empty($relato[7]) && file_exists(__DIR__ . "/" . $relato[7]));
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -150,7 +165,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Visualizar Problema - Argos</title>
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 <body>
     <?php cabecalho(2); ?>
@@ -158,17 +173,25 @@
     <main class="container-relato">
         <?php
             if (isset($_SESSION['sucesso_edicao'])) {
-                echo "<p style='color: green;'>Status e prioridade atualizados com sucesso!</p>";
+                echo "<p class='alerta alerta-sucesso'>Status e prioridade atualizados com sucesso!</p>";
                 unset($_SESSION['sucesso_edicao']);
             }
             if (isset($_SESSION['falha_edicao'])) {
-                echo "<p style='color: red;'>Falha ao atualizar status e prioridade!</p>";
+                echo "<p class='alerta alerta-erro'>Falha ao atualizar status e prioridade!</p>";
                 unset($_SESSION['falha_edicao']);
+            }
+            if (isset($_SESSION['sucesso_imagem'])) {
+                echo "<p class='alerta alerta-sucesso'>" . htmlspecialchars((string) $_SESSION['sucesso_imagem'], ENT_QUOTES, 'UTF-8') . "</p>";
+                unset($_SESSION['sucesso_imagem']);
+            }
+            if (isset($_SESSION['falha_imagem'])) {
+                echo "<p class='alerta alerta-erro'>" . htmlspecialchars((string) $_SESSION['falha_imagem'], ENT_QUOTES, 'UTF-8') . "</p>";
+                unset($_SESSION['falha_imagem']);
             }
         ?>
 
         <div class="topo-pagina">
-            <h1>Visualizar Relato #<?php echo (int) $relato[0]; ?></h1>
+            <h1>Chamado #<?php echo (int) $relato[0]; ?></h1>
             <a href="<?php echo htmlspecialchars($link_voltar, ENT_QUOTES, 'UTF-8'); ?>">
                 <button type="button">&lt; Voltar</button>
             </a>
@@ -178,12 +201,12 @@
             <div class="grade-info">
                 <div class="campo-info">
                     <span class="rotulo">Status:</span>
-                    <span class="valor destaque-status"><?php echo htmlspecialchars($status_exibicao, ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="valor"><?php echo etiqueta($status_exibicao); ?></span>
                 </div>
 
                 <div class="campo-info">
                     <span class="rotulo">Data do Registro:</span>
-                    <span class="valor"><?php echo htmlspecialchars((string) $relato[2], ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="valor"><?php echo date('d/m/Y H:i', strtotime((string) $relato[2])); ?></span>
                 </div>
 
                 <?php if ($nivel !== 3): ?>
@@ -203,7 +226,7 @@
 
                     <div class="campo-info">
                         <span class="rotulo">Prioridade:</span>
-                        <span class="valor"><?php echo htmlspecialchars($urgencia_exibicao, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span class="valor"><?php echo etiqueta($urgencia_exibicao); ?></span>
                     </div>
                 <?php endif; ?>
 
@@ -225,13 +248,30 @@
                 <p><?php echo nl2br(htmlspecialchars((string) $relato[1], ENT_QUOTES, 'UTF-8')); ?></p>
             </div>
 
-            <?php if (!empty($relato[7])): ?>
-                <hr class="divisor">
-                <div class="bloco-imagem">
-                    <h2>Imagem Anexada</h2>
+            <hr class="divisor">
+            <div class="bloco-imagem">
+                <h2>Imagem Anexada</h2>
+                <?php if ($tem_imagem): ?>
                     <img src="<?php echo htmlspecialchars((string) $relato[7], ENT_QUOTES, 'UTF-8'); ?>" alt="Imagem do problema relatado" width="300" height="200">
-                </div>
-            <?php endif; ?>
+                <?php else: ?>
+                    <p class="sem-imagem">Imagem não cadastrada.</p>
+                <?php endif; ?>
+
+                <?php if ($pode_gerenciar_imagem): ?>
+                    <form method="post" action="../validacoes/valida_imagem.php?id_relato=<?php echo (int) $relato[0]; ?>" enctype="multipart/form-data" class="gerenciar-imagem">
+                        <input type="hidden" name="acao" value="trocar">
+                        <label for="file_imagem">
+                            <?php echo $tem_imagem ? "Trocar imagem:" : "Adicionar imagem:"; ?>
+                            <span class="dica-campo">JPG, PNG ou WEBP, até 2 MB</span>
+                        </label>
+                        <input type="file" id="file_imagem" name="file_imagem" accept="image/jpeg,image/png,image/webp" required>
+                        <div class="acoes-imagem">
+                            <input type="submit" value="<?php echo $tem_imagem ? "Trocar imagem" : "Enviar imagem"; ?>">
+                            <?php if ($tem_imagem) { echo link_excluir("imagem", (int) $relato[0], "Remover imagem"); } ?>
+                        </div>
+                    </form>
+                <?php endif; ?>
+            </div>
 
             <?php if ($nivel === 1 || $nivel === 2): ?>
                 <hr class="divisor">
@@ -279,6 +319,16 @@
                 </div>
             <?php endif; ?>
         </section>
+
+        <?php
+            if ($pode_gerenciar_imagem && $tem_imagem && pedido_exclusao("imagem") === (int) $relato[0]) {
+                modal_confirmacao(
+                    "../validacoes/valida_imagem.php?id_relato=" . (int) $relato[0],
+                    "Remover a imagem do chamado #" . (int) $relato[0] . "?",
+                    array("acao" => "remover")
+                );
+            }
+        ?>
     </main>
 
     <?php rodape(); ?>

@@ -84,7 +84,7 @@
 
     <title>Registrar Problema - Argos</title>
 
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 
 <body>
@@ -92,22 +92,34 @@
     <?php cabecalho(2); ?>
 
     <main>
+        <div class="topo-pagina">
+            <h1>Relatar problema</h1>
+            <a href="principal.php"><button type="button">&lt; Voltar</button></a>
+        </div>
+
         <?php
+            $descricao_anterior = "";
+            $categoria_anterior = 0;
+            if (isset($_SESSION['form_problema'])) {
+                $descricao_anterior = $_SESSION['form_problema']['descricao'];
+                $categoria_anterior = (int) $_SESSION['form_problema']['categoria'];
+                unset($_SESSION['form_problema']);
+            }
+
             if (isset($_SESSION['falha'])) {
-                echo "<p style='color: red;'>Falha ao registrar problema!!</p>";
+                $mensagem_falha = "Falha ao registrar problema. Confira os campos e tente novamente.";
+                if (is_string($_SESSION['falha'])) {
+                    $mensagem_falha = $_SESSION['falha'];
+                }
+                echo "<p class='alerta alerta-erro'>" . htmlspecialchars($mensagem_falha, ENT_QUOTES, 'UTF-8') . "</p>";
                 unset($_SESSION['falha']);
             }
         ?>
 
-        <p>
-            <a href="principal.php">
-                <button type="button">&lt; Voltar</button>
-            </a>
-        </p>
-
         <form action="problema.php" method="get">
+            <h2>1. Onde está o problema?</h2>
             <p>
-                <label for="sel_lab">Selecione o laboratório:</label><br>
+                <label for="sel_lab">Laboratório:</label><br>
                 <select name="sel_lab" id="sel_lab">
                     <?php
                         foreach ($labs as $lab) {
@@ -121,25 +133,26 @@
                         }
                     ?>
                 </select>
-
-                <input type="submit" value="Pesquisar">
+                <input type="submit" value="Ver equipamentos" class="botao-secundario">
             </p>
         </form>
 
         <form action="../validacoes/valida_problema.php" method="post" enctype="multipart/form-data">
+            <h2>2. O que aconteceu?</h2>
             <p>
-                Selecione a categoria do problema:<br>
+                <label>Categoria:</label><br>
                 <?php
                     foreach ($cats as $cat) {
                         $cat_id_seguro = (int) $cat[0];
                         $cat_nome_seguro = htmlspecialchars($cat[1], ENT_QUOTES, 'UTF-8');
-                        echo "<label><input type='radio' name='rad_categoria' value='" . $cat_id_seguro . "' required> " . $cat_nome_seguro . "</label> ";
+                        $checked = ($cat_id_seguro === $categoria_anterior) ? "checked" : "";
+                        echo "<label><input type='radio' name='rad_categoria' value='" . $cat_id_seguro . "' " . $checked . " required> " . $cat_nome_seguro . "</label> ";
                     }
                 ?>
             </p>
 
             <p>
-                <label for="sel_equipamento">Selecione o equipamento:</label><br>
+                <label for="sel_equipamento">Equipamento:</label><br>
                 <select name="sel_equipamento" id="sel_equipamento" required>
                     <?php
                         if (count($dispositivos) === 0) {
@@ -156,20 +169,20 @@
             </p>
 
             <p>
-                <label for="txt_descricao">Descrição:</label><br>
-                <input type="text" id="txt_descricao" name="txt_descricao" placeholder="Descreva o problema" required>
+                <label for="txt_descricao">Descrição: <span class="dica-campo">até 1000 caracteres</span></label>
+                <textarea id="txt_descricao" name="txt_descricao" maxlength="1000" placeholder="Ex.: o computador liga, mas a tela fica preta." required><?php echo htmlspecialchars($descricao_anterior, ENT_QUOTES, 'UTF-8'); ?></textarea>
             </p>
 
             <p>
-                <label for="file_imagem">Selecione uma imagem do Problema (opcional):</label>
+                <label for="file_imagem">Foto do problema (opcional): <span class="dica-campo">JPG, PNG ou WEBP, até 2 MB</span></label>
+                <input type="file" id="file_imagem" name="file_imagem" accept="image/jpeg,image/png,image/webp">
             </p>
-            <input type="file" id="file_imagem" name="file_imagem" accept="image/jpeg,image/png,image/webp">
 
             <input type="hidden" name="id_usuario" value="<?php echo $id_usuario_sessao; ?>">
             <input type="hidden" name="id_laboratorio" value="<?php echo $id_lab; ?>">
 
             <p>
-                <input type="submit" value="Registrar problema">
+                <input type="submit" value="Enviar chamado">
             </p>
         </form>
     </main>

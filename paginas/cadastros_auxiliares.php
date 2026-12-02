@@ -55,7 +55,7 @@
                             $mensagem_erro = "Não foi possível cadastrar a categoria.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt_cat instanceof mysqli_stmt) {
+                        if ($stmt_cat) {
                             mysqli_stmt_close($stmt_cat);
                         }
                         $mensagem_erro = "Falha ao cadastrar categoria (verifique se já existe).";
@@ -109,7 +109,7 @@
                                 $mensagem_erro = "Não foi possível remover a categoria.";
                             }
                         } catch (mysqli_sql_exception $e) {
-                            if ($stmt_del_cat instanceof mysqli_stmt) {
+                            if ($stmt_del_cat) {
                                 mysqli_stmt_close($stmt_del_cat);
                             }
                             $mensagem_erro = "Falha ao excluir categoria.";
@@ -140,7 +140,7 @@
                             $mensagem_erro = "Não foi possível cadastrar o curso.";
                         }
                     } catch (mysqli_sql_exception $e) {
-                        if ($stmt_curso instanceof mysqli_stmt) {
+                        if ($stmt_curso) {
                             mysqli_stmt_close($stmt_curso);
                         }
                         $mensagem_erro = "Falha ao cadastrar curso.";
@@ -194,7 +194,7 @@
                                 $mensagem_erro = "Não foi possível remover o curso.";
                             }
                         } catch (mysqli_sql_exception $e) {
-                            if ($stmt_del_curso instanceof mysqli_stmt) {
+                            if ($stmt_del_curso) {
                                 mysqli_stmt_close($stmt_del_curso);
                             }
                             $mensagem_erro = "Falha ao excluir curso.";
@@ -237,45 +237,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastros Auxiliares - Argos</title>
-    <link rel="stylesheet" href="../styles/geral_temporario_style.css">
+    <link rel="stylesheet" href="../styles/argos.css">
 </head>
 <body>
     <?php cabecalho(2); ?>
 
     <main>
-        <h1>Cadastros Auxiliares</h1>
-
-        <p>
-            <a href="principal_admin_tecnico.php">
-                <button type="button">&lt; Voltar ao Painel</button>
-            </a>
-        </p>
+        <h1>Cadastros</h1>
 
         <?php if ($mensagem_sucesso !== ""): ?>
-            <p style="color: green;"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alerta alerta-sucesso"><?php echo htmlspecialchars($mensagem_sucesso, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
         <?php if ($mensagem_erro !== ""): ?>
-            <p style="color: red;"><?php echo htmlspecialchars($mensagem_erro, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alerta alerta-erro"><?php echo htmlspecialchars($mensagem_erro, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
+        <div class="grade-cadastros">
         <section>
-            <h2>Categorias de Problemas</h2>
+            <h2>Categorias de problema</h2>
 
-            <form method="post" action="cadastros_auxiliares.php">
+            <form method="post" action="cadastros_auxiliares.php" class="linha-formulario">
                 <input type="hidden" name="acao" value="cadastrar_categoria">
-                <p>
-                    <label for="txt_categoria">Nova categoria:</label>
+                <label>
+                    Nova categoria
                     <input type="text" id="txt_categoria" name="txt_categoria" maxlength="50" required>
-                    <input type="submit" value="Adicionar Categoria">
-                </p>
+                </label>
+                <input type="submit" value="Adicionar">
             </form>
 
             <?php if (count($categorias) > 0): ?>
-                <table border="1">
+                <table class="tabela-gestao">
                     <thead>
                         <tr>
-                            <th>ID</th>
                             <th>Categoria</th>
                             <th>Ações</th>
                         </tr>
@@ -287,14 +281,9 @@
                                 $nome_cat_seguro = htmlspecialchars($categoria['descritivo'], ENT_QUOTES, 'UTF-8');
                             ?>
                             <tr>
-                                <td><?php echo $id_cat_seguro; ?></td>
                                 <td><?php echo $nome_cat_seguro; ?></td>
                                 <td>
-                                    <form method="post" action="cadastros_auxiliares.php">
-                                        <input type="hidden" name="acao" value="excluir_categoria">
-                                        <input type="hidden" name="id_categoria" value="<?php echo $id_cat_seguro; ?>">
-                                        <input type="submit" value="Excluir">
-                                    </form>
+                                    <?php echo link_excluir("categoria", $id_cat_seguro); ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -305,25 +294,22 @@
             <?php endif; ?>
         </section>
 
-        <hr>
-
         <section>
             <h2>Cursos</h2>
 
-            <form method="post" action="cadastros_auxiliares.php">
+            <form method="post" action="cadastros_auxiliares.php" class="linha-formulario">
                 <input type="hidden" name="acao" value="cadastrar_curso">
-                <p>
-                    <label for="txt_curso">Novo curso:</label>
+                <label>
+                    Novo curso
                     <input type="text" id="txt_curso" name="txt_curso" maxlength="100" required>
-                    <input type="submit" value="Adicionar Curso">
-                </p>
+                </label>
+                <input type="submit" value="Adicionar">
             </form>
 
             <?php if (count($cursos) > 0): ?>
-                <table border="1">
+                <table class="tabela-gestao">
                     <thead>
                         <tr>
-                            <th>ID</th>
                             <th>Curso</th>
                             <th>Ações</th>
                         </tr>
@@ -335,14 +321,9 @@
                                 $nome_curso_seguro = htmlspecialchars($curso['descritivo'], ENT_QUOTES, 'UTF-8');
                             ?>
                             <tr>
-                                <td><?php echo $id_curso_seguro; ?></td>
                                 <td><?php echo $nome_curso_seguro; ?></td>
                                 <td>
-                                    <form method="post" action="cadastros_auxiliares.php">
-                                        <input type="hidden" name="acao" value="excluir_curso">
-                                        <input type="hidden" name="id_curso" value="<?php echo $id_curso_seguro; ?>">
-                                        <input type="submit" value="Excluir">
-                                    </form>
+                                    <?php echo link_excluir("curso", $id_curso_seguro); ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -352,6 +333,31 @@
                 <p>Nenhum curso cadastrado.</p>
             <?php endif; ?>
         </section>
+        </div>
+
+        <?php
+            $id_confirmar = pedido_exclusao("categoria");
+            foreach ($categorias as $categoria) {
+                if ($id_confirmar > 0 && $categoria['id_categoria'] === $id_confirmar) {
+                    modal_confirmacao(
+                        "cadastros_auxiliares.php",
+                        "Excluir a categoria " . $categoria['descritivo'] . "?",
+                        array("acao" => "excluir_categoria", "id_categoria" => $id_confirmar)
+                    );
+                }
+            }
+
+            $id_confirmar = pedido_exclusao("curso");
+            foreach ($cursos as $curso) {
+                if ($id_confirmar > 0 && $curso['id_curso'] === $id_confirmar) {
+                    modal_confirmacao(
+                        "cadastros_auxiliares.php",
+                        "Excluir o curso " . $curso['descritivo'] . "?",
+                        array("acao" => "excluir_curso", "id_curso" => $id_confirmar)
+                    );
+                }
+            }
+        ?>
     </main>
 
     <?php rodape(); ?>
